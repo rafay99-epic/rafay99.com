@@ -1,20 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	yellow: "#e0af68",
-	orange: "#ff9e64",
-	teal: "#73daca",
-	purple: "#bb9af7",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const sessions = [
 	{ label: "Mon", hours: 2.5, type: "past" },
@@ -36,7 +24,7 @@ const sessions = [
 export default function SessionCalendar() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [day, setDay] = useState(0);
+	const [day] = useCycle(10, 1600, { running: onScreen });
 
 	const windowLength = 5;
 	const windowStart = Math.min(day, 4);
@@ -46,37 +34,8 @@ export default function SessionCalendar() {
 	const available = Math.max(0, windowLength - consumed);
 	const pct = Math.min((consumed / windowLength) * 100, 100);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setDay((d) => (d + 1) % 10), 1600);
-		return () => clearInterval(id);
-	}, [onScreen]);
-
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Rolling window · sessions age out over time
-			</div>
-
+		<Panel ref={ref} title="Rolling window · sessions age out over time">
 			<div style={{ position: "relative", marginBottom: 20 }}>
 				<div
 					style={{
@@ -89,7 +48,7 @@ export default function SessionCalendar() {
 					<div
 						style={{
 							fontSize: 10,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: c.blue,
 							padding: "2px 8px",
 							borderRadius: 4,
@@ -131,7 +90,7 @@ export default function SessionCalendar() {
 										fontSize: 10,
 										color: isActive ? c.blue : c.muted,
 										fontWeight: isActive ? 700 : 400,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 										marginBottom: 4,
 										transition: "color .3s ease",
 									}}
@@ -181,7 +140,7 @@ export default function SessionCalendar() {
 												: consumedHours > 0
 													? c.text
 													: c.muted,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 									}}
 								>
 									{consumedHours > 0 ? `${consumedHours}h` : "—"}
@@ -233,7 +192,7 @@ export default function SessionCalendar() {
 							fontSize: 16,
 							fontWeight: 900,
 							color: available > 0 ? c.green : c.red,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 						}}
 					>
 						{available.toFixed(1)}
@@ -290,6 +249,6 @@ export default function SessionCalendar() {
 				Sessions are a rolling window, not a monthly bucket · old usage falls
 				out, new capacity opens up
 			</div>
-		</div>
+		</Panel>
 	);
 }

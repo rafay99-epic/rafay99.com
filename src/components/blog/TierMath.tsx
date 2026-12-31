@@ -1,17 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	orange: "#ff9e64",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const plans = [
 	{
@@ -37,39 +28,11 @@ const plans = [
 export default function TierMath() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [sel, setSel] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setSel((s) => (s + 1) % plans.length), 3500);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [sel, setSel] = useCycle(plans.length, 3500, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				The two honest options after optimizing
-			</div>
-
+		<Panel ref={ref} title="The two honest options after optimizing">
 			<div style={{ display: "flex", gap: 14 }}>
 				{plans.map((p, i) => (
 					<button
@@ -117,9 +80,7 @@ export default function TierMath() {
 								}}
 							>
 								<span style={{ color: c.muted }}>{k}</span>
-								<span style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>
-									{v}
-								</span>
+								<span style={{ fontFamily: mono }}>{v}</span>
 							</div>
 						))}
 						<div
@@ -147,6 +108,6 @@ export default function TierMath() {
 				waste is waste at any tier · optimize first, then pay for traffic you
 				actually want
 			</div>
-		</div>
+		</Panel>
 	);
 }

@@ -1,44 +1,11 @@
+import { useInView } from "@hooks/useInView";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useStyleSheet } from "@hooks/useStyleSheet";
+import { c } from "./shared/palette";
+import { panelCss } from "./shared/panelCss";
 
-const STYLE_ID = "hx-stack-styles";
-const CSS = `
-.hx-stack-wrap {
-  --hx-bg: #1a1b26;
-  --hx-panel: #24283b;
-  --hx-line: #3b4261;
-  --hx-text: #c0caf5;
-  --hx-muted: #737aa2;
-  --hx-signal: #7aa2f7;
-  --hx-glow: rgba(122,162,247,.55);
-  --hx-star: rgba(122,162,247,.14);
-
-  color: var(--hx-text);
-  background: var(--hx-bg);
-  border: 1px solid var(--hx-line);
-  border-radius: 16px;
-  padding: 26px 22px;
-  margin: 2rem 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  position: relative;
-  overflow: hidden;
-}
-.hx-stack-wrap * { box-sizing: border-box; }
-.hx-stack-wrap::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--hx-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hx-line) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: .05;
-  pointer-events: none;
-}
-.hx-stack-wrap .hx-cap {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--hx-muted); margin: 0 0 14px;
-}
+const CSS = `${panelCss(".hx-stack-wrap", "hx")}
+.hx-stack-wrap { --hx-signal: ${c.blue}; --hx-glow: rgba(122,162,247,.55); --hx-star: rgba(122,162,247,.14); }
 .hx-stack { display: grid; gap: 0; }
 .hx-layer {
   position: relative;
@@ -72,43 +39,6 @@ const CSS = `
 }
 `;
 
-function useStyles() {
-	useEffect(() => {
-		if (typeof document === "undefined") return;
-		if (document.getElementById(STYLE_ID)) return;
-		const el = document.createElement("style");
-		el.id = STYLE_ID;
-		el.textContent = CSS;
-		document.head.appendChild(el);
-	}, []);
-}
-
-function useInView<T extends HTMLElement>(threshold = 0.35) {
-	const ref = useRef<T | null>(null);
-	const [inView, setInView] = useState(false);
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === "undefined") {
-			setInView(true);
-			return;
-		}
-		const obs = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
-						setInView(true);
-						obs.disconnect();
-					}
-				});
-			},
-			{ threshold },
-		);
-		obs.observe(node);
-		return () => obs.disconnect();
-	}, [threshold]);
-	return { ref, inView };
-}
-
 const STACK = [
 	{
 		name: "Framework",
@@ -137,8 +67,8 @@ const STACK = [
 ];
 
 export default function AIStack() {
-	useStyles();
-	const { ref, inView } = useInView<HTMLDivElement>();
+	useStyleSheet("hx-stack-styles", CSS);
+	const { ref, inView } = useInView<HTMLDivElement>(0.35);
 	const onScreen = useOnScreen(ref);
 	return (
 		<div

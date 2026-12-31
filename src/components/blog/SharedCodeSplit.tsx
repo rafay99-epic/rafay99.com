@@ -1,111 +1,59 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const C = {
-	bg: "#1a1b26",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	purple: "#bb9af7",
-	green: "#9ece6a",
-	mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
-	sans: "ui-sans-serif, system-ui, -apple-system, sans-serif",
-} as const;
+import { useRef } from "react";
+import { StatPanel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const FACTS = [
 	{
 		label: "shared, framework-agnostic",
 		pct: 97,
-		color: C.green,
+		color: c.green,
 		note: "one #shared/ alias, lint rules forbid importing either framework",
 	},
 	{
 		label: "Next.js specific",
 		pct: 3,
-		color: C.blue,
+		color: c.blue,
 		note: "what was left right before the Next.js code got deleted",
 	},
 	{
 		label: "lovable.dev serving path",
 		pct: 0.02,
-		color: C.purple,
+		color: c.purple,
 		note: "under 200 lines unique to serving the site on their own platform",
 	},
 ] as const;
 
-function useCycle(length: number, ms: number, running: boolean): number {
-	const [index, setIndex] = useState<number>(0);
-
-	useEffect(() => {
-		if (!running) return;
-		const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-		if (query.matches) return;
-		const id = window.setInterval(() => {
-			setIndex((current) => (current + 1) % length);
-		}, ms);
-		return () => window.clearInterval(id);
-	}, [length, ms, running]);
-
-	return index;
-}
-
 export default function SharedCodeSplit() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const active = useCycle(FACTS.length, 3000, onScreen);
+	const [active] = useCycle(FACTS.length, 3000, {
+		running: onScreen,
+		honorReducedMotion: true,
+	});
 	const current = FACTS[active] ?? FACTS[0];
 
 	return (
-		<div
+		<StatPanel
 			ref={ref}
-			style={{
-				background: C.bg,
-				border: `1px solid ${C.line}`,
-				borderRadius: 14,
-				padding: "26px 24px 20px",
-				fontFamily: C.sans,
-				color: C.text,
-			}}
+			title="850K lines · where it lived"
+			note="end of migration"
 		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "baseline",
-					marginBottom: 24,
-				}}
-			>
-				<span
-					style={{
-						fontFamily: C.mono,
-						fontSize: 10,
-						letterSpacing: ".2em",
-						textTransform: "uppercase",
-						color: C.muted,
-					}}
-				>
-					850K lines · where it lived
-				</span>
-				<span style={{ fontFamily: C.mono, fontSize: 10, color: C.muted }}>
-					end of migration
-				</span>
-			</div>
-
 			<div
 				style={{
 					display: "flex",
 					height: 14,
 					borderRadius: 7,
 					overflow: "hidden",
-					border: `1px solid ${C.line}`,
+					border: `1px solid ${c.line}`,
 					marginBottom: 20,
 				}}
 			>
 				<div
 					style={{
 						width: "97%",
-						background: C.green,
+						background: c.green,
 						opacity: active === 0 ? 0.95 : 0.45,
 						transition: "opacity .55s ease",
 					}}
@@ -113,7 +61,7 @@ export default function SharedCodeSplit() {
 				<div
 					style={{
 						width: "3%",
-						background: C.blue,
+						background: c.blue,
 						opacity: active === 1 ? 0.95 : 0.45,
 						transition: "opacity .55s ease",
 					}}
@@ -135,9 +83,9 @@ export default function SharedCodeSplit() {
 						/>
 						<span
 							style={{
-								fontFamily: C.mono,
+								fontFamily: mono,
 								fontSize: 11,
-								color: i === active ? C.text : C.muted,
+								color: i === active ? c.text : c.muted,
 								transition: "color .55s ease",
 							}}
 						>
@@ -149,7 +97,7 @@ export default function SharedCodeSplit() {
 
 			<div
 				style={{
-					borderTop: `1px solid ${C.line}`,
+					borderTop: `1px solid ${c.line}`,
 					paddingLeft: 12,
 					borderLeft: `2px solid ${current.color}`,
 					minHeight: 34,
@@ -163,11 +111,11 @@ export default function SharedCodeSplit() {
 						margin: 0,
 						fontSize: 12.5,
 						lineHeight: 1.5,
-						color: C.muted,
+						color: c.muted,
 						animation: "scs-fade .5s ease both",
 					}}
 				>
-					<strong style={{ color: current.color, fontFamily: C.mono }}>
+					<strong style={{ color: current.color, fontFamily: mono }}>
 						{current.label}
 					</strong>{" "}
 					— {current.note}
@@ -183,6 +131,6 @@ export default function SharedCodeSplit() {
           [style*="scs-fade"] { animation: none !important; }
         }
       `}</style>
-		</div>
+		</StatPanel>
 	);
 }

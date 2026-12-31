@@ -1,30 +1,14 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#16161e",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	purple: "#bb9af7",
-	amber: "#e0af68",
-};
+import { type ReactNode, useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 export default function PublishTransform() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [shipped, setShipped] = useState(false);
-
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setShipped((s) => !s), 2200);
-		return () => clearInterval(id);
-	}, [onScreen]);
-
-	const mono = "ui-monospace, Menlo, monospace";
+	const [step] = useCycle(2, 2200, { running: onScreen });
+	const shipped = step === 1;
 
 	const line = (content: ReactNode, visible: boolean, color: string) => (
 		<div
@@ -45,36 +29,11 @@ export default function PublishTransform() {
 	);
 
 	return (
-		<div
+		<Panel
 			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: 16,
-				}}
-			>
-				<span
-					style={{
-						fontFamily: mono,
-						fontSize: 11,
-						letterSpacing: ".18em",
-						textTransform: "uppercase",
-						color: c.muted,
-					}}
-				>
-					Publish transform
-				</span>
+			title="Publish transform"
+			titleGap={16}
+			aside={
 				<span
 					style={{
 						fontFamily: mono,
@@ -88,13 +47,13 @@ export default function PublishTransform() {
 				>
 					{shipped ? "what ships →" : "what you wrote"}
 				</span>
-			</div>
-
+			}
+		>
 			<div
 				style={{
 					border: `1px solid ${c.line}`,
 					borderRadius: 10,
-					background: c.panel,
+					background: c.sunken,
 					padding: "14px 16px",
 				}}
 			>
@@ -163,7 +122,7 @@ export default function PublishTransform() {
 					marginTop: 10,
 					border: `1px solid ${shipped ? c.green : c.line}`,
 					borderRadius: 10,
-					background: c.panel,
+					background: c.sunken,
 					padding: "12px 16px",
 					opacity: shipped ? 1 : 0.4,
 					transform: `translateY(${shipped ? 0 : 6}px)`,
@@ -178,13 +137,13 @@ export default function PublishTransform() {
 					style={{
 						fontFamily: mono,
 						fontSize: 11.5,
-						color: c.amber,
+						color: c.yellow,
 						marginTop: 4,
 					}}
 				>
 					{"/* wryte:managed */"} · committed alongside
 				</div>
 			</div>
-		</div>
+		</Panel>
 	);
 }

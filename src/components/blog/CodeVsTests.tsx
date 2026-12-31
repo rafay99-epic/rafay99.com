@@ -1,30 +1,12 @@
+import { useCycle } from "@hooks/useCycle";
+import { useInView } from "@hooks/useInView";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { useStyleSheet } from "@hooks/useStyleSheet";
+import { c } from "./shared/palette";
+import { panelCss } from "./shared/panelCss";
 
-const CSS = `
-.ts {
-  --ts-bg:#1a1b26; --ts-panel:#24283b; --ts-line:#3b4261; --ts-text:#c0caf5;
-  --ts-muted:#737aa2; --ts-teal:#73daca; --ts-amber:#e0af68;
-  color:var(--ts-text); background:var(--ts-bg); border:1px solid var(--ts-line);
-  border-radius:16px; padding:26px 22px; margin:2rem 0;
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  position:relative; overflow:hidden;
-}
-.ts * { box-sizing:border-box; }
-.ts::before {
-  content:""; position:absolute; inset:0;
-  background-image:linear-gradient(var(--ts-line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--ts-line) 1px,transparent 1px);
-  background-size:26px 26px; opacity:.05; pointer-events:none;
-}
-.ts-cap {
-  font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--ts-muted); margin:0 0 16px;
-}
-.ts-rise { opacity:0; transform:translateY(14px); }
-.ts-in .ts-rise { opacity:1; transform:none;
-  transition:opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1.1); }
-
+const CSS = `${panelCss(".ts", "ts", 16)}
+.ts { --ts-teal: ${c.teal}; --ts-amber: ${c.yellow}; }
 .ts-scale { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .ts-col { border:1px solid var(--ts-line); border-radius:12px; padding:16px;
   background:var(--ts-panel); display:flex; flex-direction:column; }
@@ -42,50 +24,8 @@ const CSS = `
 .ts-price.down { color:var(--ts-amber); }
 .ts-price.up { color:var(--ts-teal); }
 @media (max-width:560px) { .ts-scale { grid-template-columns:1fr; } }
-@media (prefers-reduced-motion: reduce) { .ts-in .ts-rise { transition:none; } .ts-bar { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .ts-bar { transition:none; } }
 `;
-
-function useStyles(): void {
-	useEffect(() => {
-		if (typeof document === "undefined") return;
-		if (document.getElementById("ts-code-vs-tests-styles")) return;
-		const el = document.createElement("style");
-		el.id = "ts-code-vs-tests-styles";
-		el.textContent = CSS;
-		document.head.appendChild(el);
-	}, []);
-}
-
-function useInView<T extends HTMLElement>(
-	threshold = 0.3,
-): {
-	ref: RefObject<T | null>;
-	inView: boolean;
-} {
-	const ref = useRef<T | null>(null);
-	const [inView, setInView] = useState(false);
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === "undefined") {
-			setInView(true);
-			return;
-		}
-		const obs = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) {
-					if (e.isIntersecting) {
-						setInView(true);
-						obs.disconnect();
-					}
-				}
-			},
-			{ threshold },
-		);
-		obs.observe(node);
-		return () => obs.disconnect();
-	}, [threshold]);
-	return { ref, inView };
-}
 
 const TEST_BARS: readonly number[] = [34, 44, 52, 61, 70, 80, 90];
 const CODE_BAR_IDS = [
@@ -99,16 +39,11 @@ const CODE_BAR_IDS = [
 ] as const;
 
 export default function CodeVsTests() {
-	useStyles();
-	const { ref, inView } = useInView<HTMLDivElement>();
+	useStyleSheet("ts-code-vs-tests-styles", CSS);
+	const { ref, inView } = useInView<HTMLDivElement>(0.3);
 	const onScreen = useOnScreen(ref);
-	const [t, setT] = useState(0);
 
-	useEffect(() => {
-		if (!inView || !onScreen) return;
-		const id = setInterval(() => setT((x) => (x + 1) % 60), 90);
-		return () => clearInterval(id);
-	}, [inView, onScreen]);
+	const [t] = useCycle(60, 90, { running: inView && onScreen });
 
 	const codeBars = CODE_BAR_IDS.map((id, i) => ({
 		id,

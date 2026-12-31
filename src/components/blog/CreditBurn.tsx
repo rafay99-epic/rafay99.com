@@ -1,37 +1,28 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	yellow: "#e0af68",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const models = [
 	{
 		name: "Haiku 3",
 		costPer: "$0.25/$1.25",
-		costColor: "#73daca",
+		costColor: c.teal,
 		rate: 1,
 		requests: 800,
 	},
 	{
 		name: "Sonnet 5",
 		costPer: "$2/$10",
-		costColor: "#7aa2f7",
+		costColor: c.blue,
 		rate: 8,
 		requests: 100,
 	},
 	{
 		name: "Opus 4.8",
 		costPer: "$15/$75",
-		costColor: "#bb9af7",
+		costColor: c.purple,
 		rate: 60,
 		requests: 13,
 	},
@@ -40,40 +31,15 @@ const models = [
 export default function CreditBurn() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [tick, setTick] = useState(0);
 
 	const maxTicks = 120;
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setTick((t) => (t + 1) % maxTicks), 80);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [tick] = useCycle(maxTicks, 80, { running: onScreen });
 
 	return (
-		<div
+		<Panel
 			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
+			title="Credit burn rate · how fast models drain a $20 pool"
 		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Credit burn rate · how fast models drain a $20 pool
-			</div>
-
 			<div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
 				{models.map((m) => {
 					const rawPool = 20;
@@ -122,7 +88,7 @@ export default function CreditBurn() {
 								style={{
 									fontSize: 10,
 									color: m.costColor,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									marginBottom: 12,
 								}}
 							>
@@ -158,7 +124,7 @@ export default function CreditBurn() {
 									display: "flex",
 									justifyContent: "space-between",
 									fontSize: 11,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									color: c.muted,
 								}}
 							>
@@ -181,7 +147,7 @@ export default function CreditBurn() {
 									borderRadius: 6,
 									background: c.bg,
 									fontSize: 11,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									color: c.muted,
 									textAlign: "center",
 								}}
@@ -220,6 +186,6 @@ export default function CreditBurn() {
 			>
 				Based on a $20 credit pool watching drain in real time
 			</div>
-		</div>
+		</Panel>
 	);
 }

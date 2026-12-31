@@ -1,50 +1,11 @@
+import { useInView } from "@hooks/useInView";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useStyleSheet } from "@hooks/useStyleSheet";
+import { c } from "./shared/palette";
+import { panelCss } from "./shared/panelCss";
 
-const STYLE_ID = "hx-anatomy-styles";
-const CSS = `
-.hx-anat-wrap {
-  --hx-bg: #1a1b26;
-  --hx-panel: #24283b;
-  --hx-line: #3b4261;
-  --hx-text: #c0caf5;
-  --hx-muted: #737aa2;
-  --hx-signal: #7aa2f7;
-  --hx-glow: rgba(122,162,247,.55);
-  --hx-star: rgba(122,162,247,.14);
-
-  color: var(--hx-text);
-  background: var(--hx-bg);
-  border: 1px solid var(--hx-line);
-  border-radius: 16px;
-  padding: 26px 22px;
-  margin: 2rem 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  position: relative;
-  overflow: hidden;
-}
-.hx-anat-wrap * { box-sizing: border-box; }
-.hx-anat-wrap::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--hx-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hx-line) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: .05;
-  pointer-events: none;
-}
-.hx-anat-wrap .hx-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace; }
-.hx-anat-wrap .hx-cap {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--hx-muted); margin: 0 0 14px;
-}
-.hx-anat-wrap .hx-rise { opacity: 0; transform: translateY(14px); }
-.hx-anat-wrap.hx-in .hx-rise {
-  opacity: 1; transform: none;
-  transition: opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1.1);
-}
+const CSS = `${panelCss(".hx-anat-wrap", "hx")}
+.hx-anat-wrap { --hx-signal: ${c.blue}; --hx-glow: rgba(122,162,247,.55); --hx-star: rgba(122,162,247,.14); }
 .hx-anat { position: relative; display: grid; gap: 12px; }
 .hx-zone {
   border: 1px solid var(--hx-line);
@@ -98,48 +59,10 @@ const CSS = `
 @keyframes hx-anat-sweep { 0% { background-position: -180% 0; } 100% { background-position: 120% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .hx-pulse, .hx-star-zone::after { animation: none !important; }
-  .hx-in .hx-rise, .hx-in .hx-row { animation: none !important; transition: none !important; }
-  .hx-anat-wrap .hx-rise { opacity: 1; transform: none; }
+  .hx-in .hx-row { animation: none !important; transition: none !important; }
   .hx-pulse { display: none; }
 }
 `;
-
-function useStyles() {
-	useEffect(() => {
-		if (typeof document === "undefined") return;
-		if (document.getElementById(STYLE_ID)) return;
-		const el = document.createElement("style");
-		el.id = STYLE_ID;
-		el.textContent = CSS;
-		document.head.appendChild(el);
-	}, []);
-}
-
-function useInView<T extends HTMLElement>(threshold = 0.35) {
-	const ref = useRef<T | null>(null);
-	const [inView, setInView] = useState(false);
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === "undefined") {
-			setInView(true);
-			return;
-		}
-		const obs = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
-						setInView(true);
-						obs.disconnect();
-					}
-				});
-			},
-			{ threshold },
-		);
-		obs.observe(node);
-		return () => obs.disconnect();
-	}, [threshold]);
-	return { ref, inView };
-}
 
 const HARNESS_LAYERS = [
 	["Permission & Approval", "Can the agent run this command?"],
@@ -150,8 +73,8 @@ const HARNESS_LAYERS = [
 ];
 
 export default function HarnessAnatomy() {
-	useStyles();
-	const { ref, inView } = useInView<HTMLDivElement>();
+	useStyleSheet("hx-anatomy-styles", CSS);
+	const { ref, inView } = useInView<HTMLDivElement>(0.35);
 	const onScreen = useOnScreen(ref);
 	return (
 		<div

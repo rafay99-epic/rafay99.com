@@ -1,10 +1,13 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const tools = [
 	{
 		name: "Claude Code",
-		color: "#bb9af7",
+		color: c.purple,
 		tiers: [
 			{ label: "Pro", price: 20, x: 20 },
 			{ label: "Max", price: 100, x: 100 },
@@ -13,7 +16,7 @@ const tools = [
 	},
 	{
 		name: "Cursor",
-		color: "#7aa2f7",
+		color: c.blue,
 		tiers: [
 			{ label: "Hobby", price: 0, x: 0 },
 			{ label: "Pro", price: 20, x: 20 },
@@ -23,7 +26,7 @@ const tools = [
 	},
 	{
 		name: "Copilot",
-		color: "#73daca",
+		color: c.teal,
 		tiers: [
 			{ label: "Free", price: 0, x: 0 },
 			{ label: "Pro", price: 10, x: 10 },
@@ -33,7 +36,7 @@ const tools = [
 	},
 	{
 		name: "Windsurf",
-		color: "#e0af68",
+		color: c.yellow,
 		tiers: [
 			{ label: "Free", price: 0, x: 0 },
 			{ label: "Pro", price: 15, x: 15 },
@@ -42,7 +45,7 @@ const tools = [
 	},
 	{
 		name: "Codex",
-		color: "#f7768e",
+		color: c.red,
 		tiers: [
 			{ label: "Free", price: 0, x: 0 },
 			{ label: "Go", price: 8, x: 8 },
@@ -53,7 +56,7 @@ const tools = [
 	},
 	{
 		name: "Cmd Code",
-		color: "#9ece6a",
+		color: c.green,
 		tiers: [
 			{ label: "Go", price: 1, x: 1 },
 			{ label: "Pro", price: 15, x: 15 },
@@ -62,7 +65,7 @@ const tools = [
 	},
 	{
 		name: "OpenCode",
-		color: "#ff9e64",
+		color: c.orange,
 		tiers: [
 			{ label: "Go", price: 5, x: 5 },
 			{ label: "Go", price: 10, x: 10 },
@@ -71,59 +74,23 @@ const tools = [
 	},
 	{
 		name: "Gemini CLI",
-		color: "#73daca",
+		color: c.teal,
 		tiers: [{ label: "Free", price: 0, x: 0 }],
 	},
 ];
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-};
 
 const markers = [0, 20, 50, 100, 200];
 
 export default function PricingLandscape() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [focus, setFocus] = useState(0);
 
 	const maxPrice = 200;
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setFocus((f) => (f + 1) % tools.length), 2200);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [focus] = useCycle(tools.length, 2200, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				The pricing landscape · every tool on one spectrum
-			</div>
-
+		<Panel ref={ref} title="The pricing landscape · every tool on one spectrum">
 			<div style={{ position: "relative", marginBottom: 16 }}>
 				<div
 					style={{
@@ -139,7 +106,7 @@ export default function PricingLandscape() {
 							style={{
 								fontSize: 10,
 								color: c.muted,
-								fontFamily: "ui-monospace, Menlo, monospace",
+								fontFamily: mono,
 							}}
 						>
 							${m}
@@ -190,7 +157,7 @@ export default function PricingLandscape() {
 									fontSize: 10,
 									fontWeight: 600,
 									color: tool.color,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									transition: "opacity .4s ease, text-shadow .4s ease",
 									opacity: isFocused ? 1 : 0.5,
 									textShadow: isFocused ? `0 0 12px ${tool.color}44` : "none",
@@ -247,7 +214,7 @@ export default function PricingLandscape() {
 													transform: "translateX(-50%)",
 													marginTop: 4,
 													fontSize: 9,
-													fontFamily: "ui-monospace, Menlo, monospace",
+													fontFamily: mono,
 													color: c.muted,
 													whiteSpace: "nowrap",
 													opacity: isFocused ? 1 : 0.4,
@@ -275,6 +242,6 @@ export default function PricingLandscape() {
 			>
 				Each marker is a plan tier · the x-axis is monthly price from $0 to $200
 			</div>
-		</div>
+		</Panel>
 	);
 }

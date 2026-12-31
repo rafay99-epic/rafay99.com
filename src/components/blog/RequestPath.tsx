@@ -1,16 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
 import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-};
+import { type Mode, ModeToggle, Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 type Node = {
 	label: string;
@@ -37,21 +29,15 @@ const afterNodes: Node[] = [
 export default function RequestPath() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [mode, setMode] = useState<"before" | "after">("before");
-	const [active, setActive] = useState(0);
+	const [mode, setMode] = useState<Mode>("before");
 
 	const nodes = mode === "before" ? beforeNodes : afterNodes;
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(
-			() => {
-				setActive((a) => (a + 1) % nodes.length);
-			},
-			mode === "before" ? 700 : 900,
-		);
-		return () => clearInterval(id);
-	}, [mode, nodes.length, onScreen]);
+	const [active, setActive] = useCycle(
+		nodes.length,
+		mode === "before" ? 700 : 900,
+		{ running: onScreen },
+	);
 
 	useEffect(() => {
 		if (!onScreen) return;
@@ -60,69 +46,25 @@ export default function RequestPath() {
 			setActive(0);
 		}, 6500);
 		return () => clearInterval(id);
-	}, [onScreen]);
+	}, [onScreen, setActive]);
 
 	const billed = nodes[active]?.hot ? 1 : 0;
 
 	return (
-		<div
+		<Panel
 			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: 18,
-				}}
-			>
-				<div
-					style={{
-						fontFamily: "ui-monospace, Menlo, monospace",
-						fontSize: 11,
-						letterSpacing: ".18em",
-						textTransform: "uppercase",
-						color: c.muted,
+			title="One view of /p/<id>"
+			aside={
+				<ModeToggle
+					mode={mode}
+					onChange={(m) => {
+						if (m === mode) return;
+						setMode(m);
+						setActive(0);
 					}}
-				>
-					One view of /p/&#60;id&#62;
-				</div>
-				<div style={{ display: "flex", gap: 8 }}>
-					{(["before", "after"] as const).map((m) => (
-						<button
-							type="button"
-							key={m}
-							onClick={() => {
-								if (m !== mode) {
-									setMode(m);
-									setActive(0);
-								}
-							}}
-							style={{
-								fontSize: 11,
-								fontFamily: "ui-monospace, Menlo, monospace",
-								padding: "4px 10px",
-								borderRadius: 6,
-								cursor: "pointer",
-								border: `1px solid ${mode === m ? c.blue : c.line}`,
-								background: mode === m ? "rgba(122,162,247,.12)" : c.bg,
-								color: mode === m ? c.blue : c.muted,
-							}}
-						>
-							{m}
-						</button>
-					))}
-				</div>
-			</div>
-
+				/>
+			}
+		>
 			<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
 				{nodes.map((n, i) => (
 					<div
@@ -172,7 +114,7 @@ export default function RequestPath() {
 						>
 							<span
 								style={{
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									fontSize: 12.5,
 									fontWeight: i === active ? 700 : 400,
 								}}
@@ -201,13 +143,13 @@ export default function RequestPath() {
 				</span>
 				<span
 					style={{
-						fontFamily: "ui-monospace, Menlo, monospace",
+						fontFamily: mono,
 						color: mode === "before" && billed ? c.red : c.green,
 					}}
 				>
 					{mode === "before" ? "billed at every step" : "mostly free"}
 				</span>
 			</div>
-		</div>
+		</Panel>
 	);
 }

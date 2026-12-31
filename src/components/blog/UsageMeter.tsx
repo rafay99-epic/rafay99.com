@@ -1,20 +1,10 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	yellow: "#e0af68",
-	purple: "#bb9af7",
-};
 
 const dailyUsage = [35, 28, 55, 42, 30, 50, 10];
 const weeklyLimit = 100;
@@ -28,43 +18,15 @@ for (const val of dailyUsage) {
 export default function UsageMeter() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [day, setDay] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setDay((d) => (d + 1) % days.length), 1400);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [day] = useCycle(days.length, 1400, { running: onScreen });
 
 	const cum = cumulative[day] ?? 0;
 	const overLimit = cum > weeklyLimit;
 	const pct = Math.min(cum, 200);
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Weekly usage · one developer's week
-			</div>
-
+		<Panel ref={ref} title="Weekly usage · one developer's week">
 			<div style={{ display: "flex", gap: 4, marginBottom: 18 }}>
 				{days.map((d, i) => {
 					const on = i === day;
@@ -233,11 +195,11 @@ export default function UsageMeter() {
 					textAlign: "center",
 					fontSize: 12,
 					color: c.muted,
-					fontFamily: "ui-monospace, Menlo, monospace",
+					fontFamily: mono,
 				}}
 			>
 				Usage accumulates day by day · the limit is 100% of weekly capacity
 			</div>
-		</div>
+		</Panel>
 	);
 }

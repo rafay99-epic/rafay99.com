@@ -1,47 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useInView } from "@hooks/useInView";
+import { useStyleSheet } from "@hooks/useStyleSheet";
+import { useEffect, useState } from "react";
+import { c } from "./shared/palette";
+import { panelCss } from "./shared/panelCss";
 
-const STYLE_ID = "hx-bench-styles";
-const CSS = `
-.hx-bench-wrap {
-  --hx-bg: #1a1b26;
-  --hx-panel: #24283b;
-  --hx-line: #3b4261;
-  --hx-text: #c0caf5;
-  --hx-muted: #737aa2;
-  --hx-signal: #7aa2f7;
-  --hx-glow: rgba(122,162,247,.55);
-
-  color: var(--hx-text);
-  background: var(--hx-bg);
-  border: 1px solid var(--hx-line);
-  border-radius: 16px;
-  padding: 26px 22px;
-  margin: 2rem 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  position: relative;
-  overflow: hidden;
-}
-.hx-bench-wrap * { box-sizing: border-box; }
-.hx-bench-wrap::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--hx-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hx-line) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: .05;
-  pointer-events: none;
-}
-.hx-bench-wrap .hx-cap {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--hx-muted); margin: 0 0 14px;
-}
-.hx-bench-wrap .hx-rise { opacity: 0; transform: translateY(14px); }
-.hx-bench-wrap.hx-in .hx-rise {
-  opacity: 1; transform: none;
-  transition: opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1.1);
-}
+const CSS = `${panelCss(".hx-bench-wrap", "hx")}
+.hx-bench-wrap { --hx-signal: ${c.blue}; --hx-glow: rgba(122,162,247,.55); }
 .hx-bench { display: grid; gap: 18px; }
 .hx-bench-head { font-size: 15px; font-weight: 700; }
 .hx-bench-head span { color: var(--hx-signal); }
@@ -59,52 +23,11 @@ const CSS = `
   color: var(--hx-text); border: 1px dashed var(--hx-signal); border-radius: 8px;
   padding: 8px 12px; }
 .hx-bench-sub { font-size: 12.5px; color: var(--hx-muted); }
-@media (prefers-reduced-motion: reduce) {
-  .hx-bench-wrap.hx-in .hx-rise { transition: none !important; }
-  .hx-bench-wrap .hx-rise { opacity: 1; transform: none; }
-}
 `;
 
-function useStyles() {
-	useEffect(() => {
-		if (typeof document === "undefined") return;
-		if (document.getElementById(STYLE_ID)) return;
-		const el = document.createElement("style");
-		el.id = STYLE_ID;
-		el.textContent = CSS;
-		document.head.appendChild(el);
-	}, []);
-}
-
-function useInView<T extends HTMLElement>(threshold = 0.35) {
-	const ref = useRef<T | null>(null);
-	const [inView, setInView] = useState(false);
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === "undefined") {
-			setInView(true);
-			return;
-		}
-		const obs = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
-						setInView(true);
-						obs.disconnect();
-					}
-				});
-			},
-			{ threshold },
-		);
-		obs.observe(node);
-		return () => obs.disconnect();
-	}, [threshold]);
-	return { ref, inView };
-}
-
 export default function BenchmarkJump() {
-	useStyles();
-	const { ref, inView } = useInView<HTMLDivElement>();
+	useStyleSheet("hx-bench-styles", CSS);
+	const { ref, inView } = useInView<HTMLDivElement>(0.35);
 	const [pct, setPct] = useState(52.8);
 
 	useEffect(() => {

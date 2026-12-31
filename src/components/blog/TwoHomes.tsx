@@ -1,16 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	purple: "#bb9af7",
-	green: "#9ece6a",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const home = (label: string, sub: string, accent: string, active: boolean) => (
 	<div
@@ -26,7 +18,7 @@ const home = (label: string, sub: string, accent: string, active: boolean) => (
 	>
 		<div
 			style={{
-				fontFamily: "ui-monospace, Menlo, monospace",
+				fontFamily: mono,
 				fontSize: 10,
 				letterSpacing: ".16em",
 				textTransform: "uppercase",
@@ -62,39 +54,11 @@ const home = (label: string, sub: string, accent: string, active: boolean) => (
 export default function TwoHomes() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [beat, setBeat] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setBeat((b) => (b + 1) % 2), 1600);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [beat] = useCycle(2, 1600, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 16,
-				}}
-			>
-				One source · two homes
-			</div>
-
+		<Panel ref={ref} title="One source · two homes" titleGap={16}>
 			<div
 				style={{
 					margin: "0 auto 6px",
@@ -104,7 +68,7 @@ export default function TwoHomes() {
 					borderRadius: 10,
 					background: "rgba(187,154,247,.08)",
 					padding: "8px 14px",
-					fontFamily: "ui-monospace, Menlo, monospace",
+					fontFamily: mono,
 					fontSize: 13,
 					color: c.purple,
 				}}
@@ -152,6 +116,6 @@ export default function TwoHomes() {
 			>
 				renders NOW while you write · and again on the live site
 			</div>
-		</div>
+		</Panel>
 	);
 }
