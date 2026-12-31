@@ -1,0 +1,88 @@
+---
+import { featureFlags } from "@config/featureFlag/featureFlag.json";
+import Page from "@layouts/Page.astro";
+import {
+	countTags,
+	getPublishedPosts,
+	TAG_POSTS_PER_PAGE,
+} from "@util/collections";
+import PageHead from "./PageHead.astro";
+import Pager from "./Pager.astro";
+import PostIndex from "./PostIndex.astro";
+import TopicList from "./TopicList.astro";
+
+interface Props {
+	/** Leave out to list every post. */
+	tag?: string;
+	page?: number;
+	title: string;
+	description: string;
+	noindex?: boolean;
+}
+
+const { tag, page = 1, title, description, noindex } = Astro.props;
+
+if (!featureFlags.showTags) {
+	return Astro.redirect("/access-denied?feature=tags");
+}
+
+const published = await getPublishedPosts();
+const tags = countTags(published);
+const posts = tag
+	? published.filter((post) => post.data.tags?.includes(tag))
+	: published;
+const totalPages = Math.ceil(posts.length / TAG_POSTS_PER_PAGE);
+const start = (page - 1) * TAG_POSTS_PER_PAGE;
+const base = tag ? `/tag/${tag}/` : "/tag/";
+---
+
+<Page title={title} description={description} noindex={noindex}>
+  {
+    tag ? (
+      <PageHead
+        lines={[`#${tag}`]}
+        size="md"
+        lede={`${posts.length} ${posts.length === 1 ? "post" : "posts"} tagged ${tag}.`}
+      >
+        <p class="ed-mono tagv__back">
+          <a class="ed-link" href="/tag/">← all topics</a>
+        </p>
+      </PageHead>
+    ) : (
+      <PageHead
+        lines={["Every", "topic."]}
+        accent={1}
+        lede={`${tags.length} topics across ${published.length} posts. Bigger means I keep coming back to it.`}
+      />
+    )
+  }
+
+  <div class="ed-wrap">
+    <section class="ed-section">
+      <TopicList tags={tags} selected={tag ?? null} />
+    </section>
+
+    <section class="ed-section">
+      <div class="ed-section__head">
+        <h2 class="ed-h2">
+          {tag ? <>Tagged <em>{tag}</em></> : "All posts"}
+        </h2>
+        <span class="ed-mono">
+          page {page} / {Math.max(1, totalPages)}
+        </span>
+      </div>
+      <PostIndex
+        posts={posts.slice(start, start + TAG_POSTS_PER_PAGE)}
+        start={start}
+        level={3}
+      />
+      <Pager current={page} total={totalPages} base={base} pageBase={`${base}page/`} />
+    </section>
+  </div>
+</Page>
+
+<style>
+  .tagv__back {
+    margin-top: 1rem;
+  }
+</style>

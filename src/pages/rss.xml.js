@@ -1,15 +1,9 @@
-import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
 import authorConfig from "@config/siteConfig/info.json";
+import { getPublishedPosts } from "@util/collections";
 
 export async function GET(context) {
-	const posts = (await getCollection("blog")).filter(
-		(post) => !post.data.draft && !post.data.archived,
-	);
-
-	const sortedPosts = posts.sort(
-		(a, b) => new Date(b.data.pubDate) - new Date(a.data.pubDate),
-	);
+	const posts = await getPublishedPosts();
 
 	return rss({
 		stylesheet: "/rss/stylesheet.xsl",
@@ -17,7 +11,7 @@ export async function GET(context) {
 		title: authorConfig.SiteName,
 		description: authorConfig.SiteDescription,
 		site: context.site,
-		items: sortedPosts.map((post) => {
+		items: posts.map((post) => {
 			const baseUrl = context.site;
 			const imageUrl = post.data.heroImage
 				? new URL(post.data.heroImage, baseUrl).href

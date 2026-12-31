@@ -2,53 +2,24 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import Project from "@layouts/Project.astro";
+
 export const prerender = true;
+
 export async function getStaticPaths() {
-	if (!featureFlags.showProjects) {
-		return [];
-	}
-
+	if (!featureFlags.showProjects) return [];
 	const projects = await getCollection("projects");
-
-	const filteredProjects = import.meta.env.PROD
-		? projects.filter(
-				(project: CollectionEntry<"projects">) => !project.data.draft,
-			)
-		: projects;
-
-	return filteredProjects.map((project: CollectionEntry<"projects">) => ({
-		params: { slug: project.id },
-		props: project,
-	}));
+	// Drafts are previewable in dev only.
+	return projects
+		.filter((project) => !import.meta.env.PROD || !project.data.draft)
+		.map((project) => ({ params: { slug: project.id }, props: project }));
 }
 
 type Props = CollectionEntry<"projects">;
 
-const project = featureFlags.showProjects ? Astro.props : null;
-const { Content } = project ? await render(project) : { Content: null };
+const project = Astro.props;
+const { Content } = await render(project);
 ---
 
-{
-  featureFlags.showProjects && Content && project ? (
-    <Project {...project.data}>
-      <Content />
-    </Project>
-  ) : project ? (
-    <div class="projects-disabled">
-      <h1>Coming Soon!</h1>
-      <p>
-        We're working on something exciting. Our project showcase will be
-        available soon.
-      </p>
-      <a href="/">Return to Homepage</a>
-    </div>
-  ) : (
-    <div class="projects-error">
-      <h1>Error!</h1>
-      <p>
-        Project data is not available at the moment. Please check back later.
-      </p>
-      <a href="/">Return to Homepage</a>
-    </div>
-  )
-}
+<Project {...project.data}>
+  <Content />
+</Project>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PostDataSchema = z.object({
+const PostDataSchema = z.object({
 	title: z.string(),
 	description: z.string(),
 	pubDate: z.coerce.date(),
@@ -23,4 +23,3 @@ export const PostSchema = z.object({
 });
 
 export type Post = z.infer<typeof PostSchema>;
-export type PostData = z.infer<typeof PostDataSchema>;

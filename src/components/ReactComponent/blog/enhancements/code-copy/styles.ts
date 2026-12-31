@@ -1,6 +1,4 @@
-import type { Styles } from "types/codeblock";
-
-export const STYLES: Styles = {
+export const STYLES = {
 	buttonContainer:
 		"absolute top-1 right-1.5 flex items-center gap-2 z-10 touch-manipulation",
 	languageLabel: "text-xs font-medium px-2 py-1 rounded select-none",

@@ -1,5 +1,5 @@
 {
-	"include": ["**/*"],
+	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist", "astro/tsconfigs/base", "node_modules"],
 	"compilerOptions": {
 		"paths": {

@@ -1,4 +1,6 @@
 ---
+import SeriesIcon from "./SeriesIcon.astro";
+
 interface Props {
 	series: string;
 	part: number;
@@ -16,38 +18,12 @@ const href = `/blog/series/${seriesSlug}`;
 {
 	compact ? (
 		<a href={href} class="series-badge-compact" title={`Part of series: ${series}`}>
-			<svg
-				class="series-badge-icon"
-				width="12"
-				height="12"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-			</svg>
+			<SeriesIcon size={12} class="series-badge-icon" />
 			<span>Part {part}{total ? `/${total}` : ""}</span>
 		</a>
 	) : (
 		<a href={href} class="series-badge" title={`View all parts of "${series}"`}>
-			<svg
-				class="series-badge-icon"
-				width="14"
-				height="14"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-			</svg>
+			<SeriesIcon class="series-badge-icon" />
 			<span class="series-badge-label">{series}</span>
 			<span class="series-badge-part">Part {part}{total ? ` of ${total}` : ""}</span>
 		</a>

@@ -1,13 +1,11 @@
 ---
-import BaseHead from "@astro/base/BaseHead.astro";
 import { accentAt } from "@astro/editorial/format";
 import PageHead from "@astro/editorial/PageHead.astro";
 import PostIndex from "@astro/editorial/PostIndex.astro";
 import ProjectIndex from "@astro/editorial/ProjectIndex.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import authorConfig from "@config/siteConfig/info.json";
+import Page from "@layouts/Page.astro";
 import { getPublishedPosts, getRankedProjects } from "@util/collections";
 
 export const prerender = true;
@@ -22,99 +20,86 @@ const posts = featureFlags.showBlog ? await getPublishedPosts() : [];
 const [current] = workExperience;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      title={`${authorConfig.SiteName} | ${authorConfig.jobTitle}`}
-      description={authorConfig.SiteDescription}
-    />
-  </head>
-  <body>
-    <Header />
-    <main class="ed home">
-      <PageHead
-        lines={["I ship", "AI products", "end to end."]}
-        accent={1}
-        lede="AI engineer and full stack developer. From Django payment rails in three countries to Whisper running on a Mac."
-      >
-        {
-          current && (
-            <p class="ed-mono home__now">
-              Now: {current.position} at {current.companyName}
-            </p>
-          )
-        }
-        <div slot="aside" class="ed-stats">
-          <span class="ed-stat"><b>{stats[0]?.value}</b>years</span>
-          <span class="ed-stat"><b>{stats[2]?.value}</b>products</span>
-          <span class="ed-stat"><b>{workExperience.length}</b>companies</span>
+<Page description={authorConfig.SiteDescription} mainClass="ed home">
+  <PageHead
+    lines={["I ship", "AI products", "end to end."]}
+    accent={1}
+    lede="AI engineer and full stack developer. From Django payment rails in three countries to Whisper running on a Mac."
+  >
+    {
+      current && (
+        <p class="ed-mono home__now">
+          Now: {current.position} at {current.companyName}
+        </p>
+      )
+    }
+    <div slot="aside" class="ed-stats">
+      <span class="ed-stat"><b>{stats[0]?.value}</b>years</span>
+      <span class="ed-stat"><b>{stats[2]?.value}</b>products</span>
+      <span class="ed-stat"><b>{workExperience.length}</b>companies</span>
+    </div>
+  </PageHead>
+
+  {
+    projects.length > 0 && (
+      <section class="ed-section">
+        <div class="ed-wrap">
+          <div class="ed-section__head">
+            <h2 class="ed-h2">Selected work</h2>
+            <a href="/project/" class="ed-mono ed-link">
+              all {projects.length} projects →
+            </a>
+          </div>
+          <ProjectIndex projects={projects.slice(0, 6)} />
         </div>
-      </PageHead>
+      </section>
+    )
+  }
 
-      {
-        projects.length > 0 && (
-          <section class="ed-section">
-            <div class="ed-wrap">
-              <div class="ed-section__head">
-                <h2 class="ed-h2">Selected work</h2>
-                <a href="/project/" class="ed-mono ed-link">
-                  all {projects.length} projects →
-                </a>
-              </div>
-              <ProjectIndex projects={projects.slice(0, 6)} />
-            </div>
-          </section>
-        )
-      }
+  {
+    posts.length > 0 && (
+      <section class="ed-section">
+        <div class="ed-wrap">
+          <div class="ed-section__head">
+            <h2 class="ed-h2">
+              Latest <em>writing</em>
+            </h2>
+            <a href="/blog/" class="ed-mono ed-link">
+              all {posts.length} posts →
+            </a>
+          </div>
+          <PostIndex posts={posts.slice(0, 5)} level={3} />
+        </div>
+      </section>
+    )
+  }
 
-      {
-        posts.length > 0 && (
-          <section class="ed-section">
-            <div class="ed-wrap">
-              <div class="ed-section__head">
-                <h2 class="ed-h2">
-                  Latest <em>writing</em>
-                </h2>
-                <a href="/blog/" class="ed-mono ed-link">
-                  all {posts.length} posts →
+  {
+    featureFlags.showExperience && (
+      <section class="ed-section">
+        <div class="ed-wrap">
+          <div class="ed-section__head">
+            <h2 class="ed-h2">Where I've worked</h2>
+            <a href="/experience/" class="ed-mono ed-link">
+              full story →
+            </a>
+          </div>
+          <ol class="ed-index">
+            {workExperience.map((job, i) => (
+              <li class="ed-row home__job" style={`--c:${accentAt(i)}`} data-rev>
+                <span class="ed-row__meta">{job.employmentTime}</span>
+                <a class="ed-row__hit" href="/experience/">
+                  <h3 class="ed-row__title">{job.companyName}</h3>
                 </a>
-              </div>
-              <PostIndex posts={posts.slice(0, 5)} level={3} />
-            </div>
-          </section>
-        )
-      }
-
-      {
-        featureFlags.showExperience && (
-          <section class="ed-section">
-            <div class="ed-wrap">
-              <div class="ed-section__head">
-                <h2 class="ed-h2">Where I've worked</h2>
-                <a href="/experience/" class="ed-mono ed-link">
-                  full story →
-                </a>
-              </div>
-              <ol class="ed-index">
-                {workExperience.map((job, i) => (
-                  <li class="ed-row home__job" style={`--c:${accentAt(i)}`} data-rev>
-                    <span class="ed-row__meta">{job.employmentTime}</span>
-                    <a class="ed-row__hit" href="/experience/">
-                      <h3 class="ed-row__title">{job.companyName}</h3>
-                    </a>
-                    <span class="ed-row__meta is-end">{job.position}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
-        )
-      }
-    </main>
-    <Footer />
-  </body>
-</html>
+                <span class="ed-row__meta is-end">{job.position}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+</Page>
 
 <style>
   .home__now {
@@ -138,7 +123,7 @@ const [current] = workExperience;
   }
 
   @supports (animation-timeline: scroll()) {
-    .home :global(.ed-mega) {
+    :global(.home .ed-mega) {
       animation: home-drift linear both;
       animation-timeline: scroll(root);
       animation-range: 0 90vh;

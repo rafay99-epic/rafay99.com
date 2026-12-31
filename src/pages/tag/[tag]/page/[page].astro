@@ -1,111 +1,31 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
-import BaseHead from "@astro/base/BaseHead.astro";
-import TagFilterDisplay from "@astro/blog/comments/TagFilterDisplay.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
+import TagPage from "@astro/editorial/TagPage.astro";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import authorConfig from "@config/siteConfig/info.json";
-import type { Post } from "types/articles";
+import {
+	countTags,
+	getPublishedPosts,
+	TAG_POSTS_PER_PAGE,
+} from "@util/collections";
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-	if (!featureFlags.showTags) {
-		return [];
-	}
-
-	const allPosts = (await getCollection("blog"))
-		.filter(
-			(post: CollectionEntry<"blog">) =>
-				!post.data.draft && !post.data.archived,
-		)
-		.sort(
-			(a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
-				b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-		);
-
-	const allTags = [
-		...new Set<string>(
-			allPosts.flatMap((post: CollectionEntry<"blog">) => post.data.tags || []),
-		),
-	].sort((a, b) => a.localeCompare(b));
-
-	const paths: Array<{
-		params: { tag: string; page: string };
-		props: {
-			tag: string;
-			page: number;
-			totalPages: number;
-			postsPerPage: number;
-			allPosts: typeof allPosts;
-			allTags: string[];
-		};
-	}> = [];
-	const postsPerPage = 10;
-
-	for (const tag of allTags) {
-		const filteredPosts = allPosts.filter((post: CollectionEntry<"blog">) =>
-			post.data.tags?.includes(tag),
-		);
-		const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
-
-		for (let page = 1; page <= totalPages; page++) {
-			paths.push({
-				params: { tag, page: page.toString() },
-				props: {
-					tag,
-					page,
-					totalPages,
-					postsPerPage,
-					allPosts,
-					allTags,
-				},
-			});
-		}
-	}
-
-	return paths;
+	if (!featureFlags.showTags) return [];
+	return countTags(await getPublishedPosts()).flatMap(([tag, count]) =>
+		Array.from({ length: Math.ceil(count / TAG_POSTS_PER_PAGE) }, (_, i) => ({
+			params: { tag, page: String(i + 1) },
+		})),
+	);
 }
 
-const { tag, page, totalPages, postsPerPage, allPosts, allTags } = Astro.props;
-const currentPage = page;
-
-const filteredPosts = allPosts.filter((post: CollectionEntry<"blog">) =>
-	post.data.tags?.includes(tag),
-);
-const startIndex = (currentPage - 1) * postsPerPage;
-const endIndex = startIndex + postsPerPage;
-const paginatedPosts = filteredPosts.slice(startIndex, endIndex) as Post[];
-
-try {
-	if (!featureFlags.showTags) {
-		return Astro.redirect("/access-denied?feature=tags");
-	}
-} catch (_error) {
-	return Astro.redirect("/404");
-}
+const { tag, page } = Astro.params;
 ---
 
-<html lang="en">
-  <head>
-    <BaseHead
-      title={`Tag: ${tag} - Page ${currentPage} | ${authorConfig.SiteName}`}
-      description={`Browse articles tagged with ${tag} on page ${currentPage} of ${authorConfig.SiteName}.`}
-      noindex={true}
-    />
-  </head>
-
-  <body>
-    <Header />
-    <main class="ed">
-        <TagFilterDisplay
-          paginatedPosts={paginatedPosts}
-          selectedTag={tag}
-          currentPage={currentPage}
-          totalPages={totalPages}
-        />
-    </main>
-    <Footer />
-  </body>
-</html>
+<TagPage
+  tag={tag}
+  page={Number(page)}
+  title={`Tag: ${tag} - Page ${page}`}
+  description={`Browse articles tagged with ${tag} on page ${page} of ${authorConfig.SiteName}.`}
+  noindex
+/>

@@ -1,5 +1,5 @@
-import { type CollectionEntry, getCollection } from "astro:content";
 import authorConfig from "@config/siteConfig/info.json";
+import { getPublishedPosts } from "@util/collections";
 import type { APIRoute } from "astro";
 
 const cleanContent = (content: string): string => {
@@ -26,14 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
 	try {
 		const siteUrl = site?.href ?? "https://www.rafay99.com";
 
-		const posts = (await getCollection("blog")).filter(
-			(post: CollectionEntry<"blog">) =>
-				!post.data.draft && !post.data.archived,
-		);
-		const sortedPosts = posts.sort(
-			(a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
-				new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf(),
-		);
+		const posts = await getPublishedPosts();
 
 		let content = "";
 
@@ -41,7 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
 		content += `> ${authorConfig.SiteDescription}\n\n`;
 		content += `---\n\n`;
 
-		for (const post of sortedPosts) {
+		for (const post of posts) {
 			const url = `${siteUrl}blog/${post.id}/`;
 
 			content += `# ${post.data.title}\n\n`;

@@ -1,5 +1,7 @@
 ---
 import BaseHead from "@astro/base/BaseHead.astro";
+import { toJsonLd } from "@util/jsonLd";
+import { toSeriesSlug } from "@util/series";
 
 interface Props {
 	title: string;
@@ -61,9 +63,6 @@ const shareImageAbsolute = hasHero
 const wordCount = blogContent
 	? blogContent.trim().split(/\s+/).filter(Boolean).length
 	: 0;
-
-const toJsonLd = (value: unknown): string =>
-	JSON.stringify(value).replace(/</g, "\\u003c");
 ---
 
 <BaseHead
@@ -75,33 +74,6 @@ const toJsonLd = (value: unknown): string =>
 	{...(canonicalUrl ? { canonical: canonicalUrl } : {})}
 	{...(keywords !== undefined && keywords.length > 0 ? { keywords } : {})}
 />
-
-    <style is:global>
-      html {
-        background-color: #1a1b26 !important;
-      }
-
-      body {
-        background-color: #1a1b26 !important;
-        transition: none !important;
-      }
-
-      .blog-container {
-        background-color: #1a1b26 !important;
-      }
-    </style>
-
-    <style is:inline>
-      html {
-        background-color: #1a1b26 !important;
-      }
-      body {
-        background-color: #1a1b26 !important;
-      }
-      #__astro {
-        background-color: #1a1b26 !important;
-      }
-    </style>
 
 <script
 	is:inline
@@ -166,7 +138,7 @@ const toJsonLd = (value: unknown): string =>
 					isPartOf: {
 						"@type": "CreativeWorkSeries",
 						name: series,
-						url: `${baseOrigin.toString().replace(/\/$/, "")}/blog/series/${series.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`,
+						url: `${baseOrigin.toString().replace(/\/$/, "")}/blog/series/${toSeriesSlug(series)}`,
 					},
 					position: seriesPart,
 				}

@@ -1,5 +1,6 @@
 ---
 import type { SeriesContext } from "types/series";
+import SeriesIcon from "./SeriesIcon.astro";
 
 interface Props {
 	context: SeriesContext;
@@ -19,20 +20,7 @@ const progressPercent = Math.round(((currentIndex + 1) / totalParts) * 100);
 
 <div class="post-card post-card--series">
 	<div class="post-card-title series-sidebar-label">
-		<svg
-			width="12"
-			height="12"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-			class="series-sidebar-icon"
-		>
-			<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-		</svg>
+		<SeriesIcon size={12} class="series-sidebar-icon" />
 		Series
 	</div>
 

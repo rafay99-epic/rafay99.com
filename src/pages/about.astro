@@ -1,36 +1,18 @@
 ---
-import BaseHead from "@astro/base/BaseHead.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
 import AboutMe from "@astro/personal/AboutMe/AboutMe.astro";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
-import authorConfig from "@config/siteConfig/info.json";
+import Page from "@layouts/Page.astro";
 
 export const prerender = true;
 
-try {
-	if (!featureFlags.showAbout) {
-		return Astro.redirect("/access-denied?feature=about");
-	}
-} catch (_error) {
-	return Astro.redirect("/500");
+if (!featureFlags.showAbout) {
+	return Astro.redirect("/access-denied?feature=about");
 }
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      title={`About Me | ${authorConfig.SiteName}`}
-      description="How I think about building software and AI, and what I use to do it."
-    />
-
-  </head>
-  <body>
-    <Header />
-    <main class="ed">
-      <AboutMe />
-    </main>
-    <Footer class="mt-auto" />
-  </body>
-</html>
+<Page
+  title="About Me"
+  description="How I think about building software and AI, and what I use to do it."
+>
+  <AboutMe />
+</Page>

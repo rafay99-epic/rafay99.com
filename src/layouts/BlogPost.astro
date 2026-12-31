@@ -1,7 +1,6 @@
 ---
 import { getImage } from "astro:assets";
-import type { CollectionEntry } from "astro:content";
-import { getCollection } from "astro:content";
+import { type CollectionEntry, getCollection } from "astro:content";
 import BlogPostArticle from "@astro/blog/post/BlogPostArticle.astro";
 import BlogPostBelowContent from "@astro/blog/post/BlogPostBelowContent.astro";
 import BlogPostClientScript from "@astro/blog/post/BlogPostClientScript.astro";
@@ -9,13 +8,14 @@ import BlogPostHead from "@astro/blog/post/BlogPostHead.astro";
 import BlogPostHeader from "@astro/blog/post/BlogPostHeader.astro";
 import BlogPostRightRail from "@astro/blog/post/BlogPostRightRail.astro";
 import "@astro/blog/post/post.css";
+import SeriesIcon from "@astro/blog/series/SeriesIcon.astro";
 import Footer from "@astro/footer/Footer.astro";
 import Header from "@astro/header/Header.astro";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
+import { isArchived, isPublished } from "@util/collections";
+import { toJsonLd } from "@util/jsonLd";
 import { getSeriesContext } from "@util/series";
 import { getImagePath } from "astro-opengraph-images";
-
-export const prerender = true;
 
 const { url, site } = Astro;
 const openGraphImageUrl = getImagePath({ url, site });
@@ -27,44 +27,20 @@ type Props = CollectionEntry<"blog">["data"] & {
 };
 const isArchive = (Astro.props as Props).isArchive === true;
 
-try {
-	if (!featureFlags.showBlog) {
-		return Astro.redirect("/access-denied?feature=blog");
-	}
-} catch (_error) {
-	return Astro.redirect("/404");
-}
-
-const BlogPosts = featureFlags.showBlog
-	? (await getCollection("blog"))
-			.filter(
-				(post: CollectionEntry<"blog">) =>
-					!post.data.draft &&
-					(isArchive ? post.data.archived : !post.data.archived),
-			)
-			.sort(
-				(a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
-					a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
-			)
-	: [];
+const allPosts = await getCollection("blog");
+const siblings = allPosts
+	.filter(isArchive ? isArchived : isPublished)
+	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
 
 const currentSlug = Astro.url.pathname.split("/").filter(Boolean).pop();
-const currentBlog = BlogPosts.find(
-	(post: CollectionEntry<"blog">) => post.id === currentSlug,
-);
+const currentIndex = siblings.findIndex((post) => post.id === currentSlug);
+const currentBlog = siblings[currentIndex];
 
 if (!currentBlog) {
 	return Astro.redirect("/404");
 }
-
-const currentIndex = BlogPosts.findIndex(
-	(post: CollectionEntry<"blog">) => post.id === currentSlug,
-);
-const prevPost = currentIndex > 0 ? BlogPosts[currentIndex - 1] : undefined;
-const nextPost =
-	currentIndex >= 0 && currentIndex < BlogPosts.length - 1
-		? BlogPosts[currentIndex + 1]
-		: undefined;
+const prevPost = siblings[currentIndex - 1];
+const nextPost = siblings[currentIndex + 1];
 
 const blogContent = currentBlog.body;
 
@@ -127,19 +103,17 @@ const markdownPayload = [
 	markdownBody,
 	"",
 ].join("\n");
-const postActionPayload = JSON.stringify({
+const postActionPayload = toJsonLd({
 	title,
 	url: pageUrl,
 	markdown: markdownPayload,
-}).replace(/</g, "\\u003c");
+});
 
 const updatedDate = currentBlog.data.updatedDate;
 
-const allBlogPosts = featureFlags.showBlog ? await getCollection("blog") : [];
-const seriesContext =
-	featureFlags.showSeries && currentBlog
-		? getSeriesContext(currentBlog, allBlogPosts)
-		: null;
+const seriesContext = featureFlags.showSeries
+	? getSeriesContext(currentBlog, allPosts)
+	: null;
 ---
 
 <html lang="en">
@@ -209,9 +183,7 @@ const seriesContext =
         {seriesContext && (
           <div class="series-mobile-bar">
             <a href={`/blog/series/${seriesContext.slug}`} class="series-mobile-inner">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-              </svg>
+              <SeriesIcon />
               <span class="series-mobile-name">{seriesContext.name}</span>
               <span class="series-mobile-part">Part {seriesContext.currentIndex + 1}/{seriesContext.totalParts}</span>
             </a>

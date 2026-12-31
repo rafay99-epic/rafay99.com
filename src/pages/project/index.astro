@@ -1,13 +1,11 @@
 ---
 import { Image } from "astro:assets";
-import BaseHead from "@astro/base/BaseHead.astro";
 import { accentAt, shortTitle } from "@astro/editorial/format";
 import PageHead from "@astro/editorial/PageHead.astro";
 import ProjectIndex from "@astro/editorial/ProjectIndex.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import authorConfig from "@config/siteConfig/info.json";
+import Page from "@layouts/Page.astro";
 import { getRankedProjects } from "@util/collections";
 
 export const prerender = true;
@@ -33,114 +31,104 @@ const filters = [...categoryCounts]
 	.sort((a, b) => b[1] - a[1]);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      title={`Work | ${authorConfig.SiteName}`}
-      description={`Every product, tool and experiment ${authorConfig.name} has shipped: SaaS, mobile, native macOS and AI.`}
-    />
-  </head>
-  <body>
-    <Header />
-    <main class="ed">
-      <PageHead
-        lines={["Things I've", "shipped."]}
-        accent={1}
-        lede="Every product, tool and experiment, ranked by how much I'd want you to see it."
-      >
-        <div slot="aside" class="ed-stats">
-          <span class="ed-stat"><b>{projects.length}</b>projects</span>
-          <span class="ed-stat"><b>{stacks.size}</b>technologies</span>
-        </div>
-      </PageHead>
+<Page
+  title="Work"
+  description={`Every product, tool and experiment ${authorConfig.name} has shipped: SaaS, mobile, native macOS and AI.`}
+>
+  <PageHead
+    lines={["Things I've", "shipped."]}
+    accent={1}
+    lede="Every product, tool and experiment, ranked by how much I'd want you to see it."
+  >
+    <div slot="aside" class="ed-stats">
+      <span class="ed-stat"><b>{projects.length}</b>projects</span>
+      <span class="ed-stat"><b>{stacks.size}</b>technologies</span>
+    </div>
+  </PageHead>
 
-      <div class="ed-wrap">
-        <div class="work__filters ed-mono" role="group" aria-label="Filter by category">
-          <button type="button" data-filter="" aria-pressed="true">
-            All <span>{projects.length}</span>
+  <div class="ed-wrap">
+    <div class="work__filters ed-mono" role="group" aria-label="Filter by category">
+      <button type="button" data-filter="" aria-pressed="true">
+        All <span>{projects.length}</span>
+      </button>
+      {
+        filters.map(([name, n]) => (
+          <button type="button" data-filter={name} aria-pressed="false">
+            {name} <span>{n}</span>
           </button>
-          {
-            filters.map(([name, n]) => (
-              <button type="button" data-filter={name} aria-pressed="false">
-                {name} <span>{n}</span>
-              </button>
-            ))
-          }
-        </div>
+        ))
+      }
+    </div>
 
-        <section class="work__featured" aria-label="Featured projects">
-          {
-            featured.map((project, i) => {
-              const d = project.data;
-              const href = `/project/${project.id}/`;
-              return (
-                <article
-                  class="pf"
-                  style={`--c:${accentAt(i)}`}
-                  data-cats={(d.ProjectCategory ?? []).join("|")}
-                  data-rev
-                >
-                  <a href={href} class="pf__img" tabindex="-1" aria-hidden="true">
-                    {d.ProjectImage && (
-                      <Image
-                        src={d.ProjectImage}
-                        alt=""
-                        width={1120}
-                        height={700}
-                        loading={i === 0 ? "eager" : "lazy"}
-                        decoding="async"
-                      />
-                    )}
-                  </a>
-                  <div class="pf__body">
-                    <p class="ed-mono">
-                      {String(i + 1).padStart(2, "0")} · {(d.ProjectCategory ?? []).join(" · ")}
-                    </p>
-                    <h2 class="pf__title">
-                      <a href={href}>{shortTitle(d.Projecttitle)}</a>
-                    </h2>
-                    <p class="pf__desc">{d.ProjectDescription}</p>
-                    <p class="ed-mono pf__tech">{(d.ProjectTech ?? []).slice(0, 6).join(" · ")}</p>
-                    <p class="ed-mono pf__links">
-                      <a class="ed-link" href={href}>Case study →</a>
-                      {d.ProjectDeployedLink && (
-                        <a class="ed-link" href={d.ProjectDeployedLink} target="_blank" rel="noopener noreferrer">
-                          Live ↗
-                        </a>
-                      )}
-                      {d.ProjectGithubLink && (
-                        <a class="ed-link" href={d.ProjectGithubLink} target="_blank" rel="noopener noreferrer">
-                          Code ↗
-                        </a>
-                      )}
-                    </p>
-                  </div>
-                </article>
-              );
-            })
-          }
-        </section>
-
-        {
-          rest.length > 0 && (
-            <section class="ed-section work__rest">
-              <div class="ed-section__head">
-                <h2 class="ed-h2">
-                  Everything <em>else</em>
+    <section class="work__featured" aria-label="Featured projects">
+      {
+        featured.map((project, i) => {
+          const d = project.data;
+          const href = `/project/${project.id}/`;
+          return (
+            <article
+              class="pf"
+              style={`--c:${accentAt(i)}`}
+              data-cats={(d.ProjectCategory ?? []).join("|")}
+              data-rev
+            >
+              <a href={href} class="pf__img" tabindex="-1" aria-hidden="true">
+                {d.ProjectImage && (
+                  <Image
+                    src={d.ProjectImage}
+                    alt=""
+                    width={1120}
+                    height={700}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                )}
+              </a>
+              <div class="pf__body">
+                <p class="ed-mono">
+                  {String(i + 1).padStart(2, "0")} · {(d.ProjectCategory ?? []).join(" · ")}
+                </p>
+                <h2 class="pf__title">
+                  <a href={href}>{shortTitle(d.Projecttitle)}</a>
                 </h2>
-                <span class="ed-mono">{rest.length} more</span>
+                <p class="pf__desc">{d.ProjectDescription}</p>
+                <p class="ed-mono pf__tech">{(d.ProjectTech ?? []).slice(0, 6).join(" · ")}</p>
+                <p class="ed-mono pf__links">
+                  <a class="ed-link" href={href}>Case study →</a>
+                  {d.ProjectDeployedLink && (
+                    <a class="ed-link" href={d.ProjectDeployedLink} target="_blank" rel="noopener noreferrer">
+                      Live ↗
+                    </a>
+                  )}
+                  {d.ProjectGithubLink && (
+                    <a class="ed-link" href={d.ProjectGithubLink} target="_blank" rel="noopener noreferrer">
+                      Code ↗
+                    </a>
+                  )}
+                </p>
               </div>
-              <ProjectIndex projects={rest} start={featured.length + 1} />
-              <p class="ed-lede work__none" hidden>Nothing else in this category.</p>
-            </section>
-          )
-        }
-      </div>
-    </main>
-    <Footer />
-  </body>
-</html>
+            </article>
+          );
+        })
+      }
+    </section>
+
+    {
+      rest.length > 0 && (
+        <section class="ed-section work__rest">
+          <div class="ed-section__head">
+            <h2 class="ed-h2">
+              Everything <em>else</em>
+            </h2>
+            <span class="ed-mono">{rest.length} more</span>
+          </div>
+          <ProjectIndex projects={rest} start={featured.length + 1} />
+          <p class="ed-lede work__none" hidden>Nothing else in this category.</p>
+        </section>
+      )
+    }
+  </div>
+</Page>
 
 <script>
   document.addEventListener("click", (e) => {

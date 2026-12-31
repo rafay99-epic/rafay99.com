@@ -4,21 +4,26 @@ type Post = CollectionEntry<"blog">;
 type Project = CollectionEntry<"projects">;
 
 export const POSTS_PER_PAGE = 9;
+export const TAG_POSTS_PER_PAGE = 10;
 
-export async function getPublishedPosts(): Promise<Post[]> {
-	return (await getCollection("blog"))
-		.filter((post: Post) => !post.data.draft && !post.data.archived)
-		.sort(
-			(a: Post, b: Post) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-		);
-}
+export const isPublished = ({ data }: Post) => !data.draft && !data.archived;
+export const isArchived = ({ data }: Post) => !data.draft && data.archived;
 
-export async function getRankedProjects(): Promise<Project[]> {
+const newestFirst = (a: Post, b: Post) =>
+	b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+
+export const getPublishedPosts = async () =>
+	(await getCollection("blog")).filter(isPublished).sort(newestFirst);
+
+export const getArchivedPosts = async () =>
+	(await getCollection("blog")).filter(isArchived).sort(newestFirst);
+
+export async function getRankedProjects() {
 	const rank = (p: Project) =>
 		Number.parseInt(p.data.ProjectRanking ?? "9999", 10);
 	return (await getCollection("projects"))
-		.filter((project: Project) => !project.data.draft)
-		.sort((a: Project, b: Project) => rank(a) - rank(b));
+		.filter((project) => !project.data.draft)
+		.sort((a, b) => rank(a) - rank(b));
 }
 
 export function countTags(posts: Post[]): [tag: string, count: number][] {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ProjectDataSchema = z.object({
+const ProjectDataSchema = z.object({
 	draft: z.boolean(),
 	ProjectImage: z.string().optional(),
 	Projecttitle: z.string(),
@@ -16,6 +16,3 @@ export const ProjectSchema = z.object({
 	id: z.string(),
 	data: ProjectDataSchema,
 });
-
-export type Project = z.infer<typeof ProjectSchema>;
-export type ProjectData = z.infer<typeof ProjectDataSchema>;

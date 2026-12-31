@@ -8,7 +8,7 @@
 		"preview": "astro preview",
 		"format": "biome check --write .",
 		"lint": "biome check .",
-		"typecheck": "tsc --noEmit --skipLibCheck",
+		"typecheck": "astro sync && tsc --noEmit --skipLibCheck",
 		"verify": "bun run lint && bun run typecheck && bun run build"
 	},
 	"dependencies": {

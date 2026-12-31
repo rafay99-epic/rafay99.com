@@ -4,13 +4,8 @@ import authorConfig from "@config/siteConfig/info.json";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import packageJson from "../../../../package.json";
 
-interface Props {
-	class?: string;
-}
-
 type Link = { href: string; label: string };
 
-const { class: className } = Astro.props;
 const { socialLinks } = authorConfig;
 
 const site: Link[] = [
@@ -44,7 +39,7 @@ const more: Link[] = [
 ].filter((l): l is Link => Boolean(l));
 ---
 
-<footer class:list={["ftr", className]} transition:name="footer">
+<footer class="ftr" transition:name="footer">
   <div class="ftr__inner">
     {
       featureFlags.showContact && (
