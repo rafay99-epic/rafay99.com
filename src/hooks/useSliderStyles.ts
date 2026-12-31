@@ -18,28 +18,25 @@ export const useSliderStyles = (
 		switch (theme) {
 			case "light":
 				return {
-					container: "bg-(--text-light)",
-					controls: "bg-(--text-light)/75 text-(--accent-dark)",
-					buttons:
-						"bg-(--text-light)/75 text-(--accent-dark) hover:bg-(--text-light)",
-					ring: "ring-(--accent)",
+					container: "bg-text-primary",
+					controls: "bg-text-primary/75 text-bg-secondary",
+					buttons: "bg-text-primary/75 text-bg-secondary hover:bg-text-primary",
+					ring: "ring-primary",
 				};
 			case "glass":
 				return {
-					container: "backdrop-blur-md bg-(--accent-dark)/10",
-					controls:
-						"backdrop-blur-md bg-(--accent-dark)/20 text-(--text-light)",
+					container: "backdrop-blur-md bg-bg-secondary/10",
+					controls: "backdrop-blur-md bg-bg-secondary/20 text-text-primary",
 					buttons:
-						"backdrop-blur-md bg-(--accent)/20 text-(--text-light) hover:bg-(--accent)/30",
-					ring: "ring-(--accent)",
+						"backdrop-blur-md bg-primary/20 text-text-primary hover:bg-primary/30",
+					ring: "ring-primary",
 				};
 			default:
 				return {
-					container: "bg-(--accent-dark)",
-					controls: "bg-(--accent-dark)/75 text-(--text-light)",
-					buttons:
-						"bg-(--accent-dark)/75 text-(--text-light) hover:bg-(--accent)",
-					ring: "ring-(--accent)",
+					container: "bg-bg-secondary",
+					controls: "bg-bg-secondary/75 text-text-primary",
+					buttons: "bg-bg-secondary/75 text-text-primary hover:bg-primary",
+					ring: "ring-primary",
 				};
 		}
 	})();

@@ -2,14 +2,14 @@
 	--prose-body: var(--color-text-secondary);
 	--prose-heading: var(--color-text-primary);
 	--prose-bold: var(--color-text-primary);
-	--prose-link: var(--color-text-accent);
+	--prose-link: var(--color-primary);
 	--prose-link-hover: var(--color-primary);
 	--prose-link-underline: color-mix(
 		in srgb,
-		var(--color-text-accent) 38%,
+		var(--color-primary) 38%,
 		transparent
 	);
-	--prose-link-underline-hover: var(--color-border-accent);
+	--prose-link-underline-hover: var(--color-primary);
 	--prose-code-bg: color-mix(in srgb, var(--color-primary) 13%, transparent);
 	--prose-code-fg: var(--color-text-primary);
 	--prose-pre-bg: #16161e;
@@ -21,7 +21,7 @@
 	--prose-table-border: var(--color-border-secondary);
 	--prose-table-head-bg: var(--color-bg-tertiary);
 	--prose-table-cell-border: var(--color-border-secondary);
-	--prose-blockquote-border: var(--color-border-accent);
+	--prose-blockquote-border: var(--color-primary);
 	--prose-blockquote-bg: color-mix(
 		in srgb,
 		var(--color-primary) 9%,
@@ -64,7 +64,7 @@
 	font-size: clamp(1.22rem, 2vw, 1.42rem);
 	font-weight: 600;
 	color: var(--prose-heading);
-	border-left: 3px solid var(--color-border-accent);
+	border-left: 3px solid var(--color-primary);
 	border-radius: 0 10px 10px 0;
 	background: color-mix(in srgb, var(--color-primary) 11%, transparent);
 }
@@ -436,7 +436,7 @@
 }
 
 .content-prose pre::-webkit-scrollbar-thumb:hover {
-	background: var(--color-border-accent);
+	background: var(--color-primary);
 }
 
 .content-prose pre > code {

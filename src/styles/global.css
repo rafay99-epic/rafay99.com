@@ -5,72 +5,32 @@
 @import "@fontsource/instrument-serif/400-italic.css";
 
 @layer base {
-	:root {
-		--accent: var(--color-primary, #7aa2f7);
-		--accent-dark: var(--color-bg-secondary, #1f2335);
-		--black: 8, 12, 17;
-		--gray: 76, 80, 106;
-		--gray-light: 59, 66, 82;
-		--text-light: var(--color-text-primary, #f8f8f8);
-		--gray-dark: 31, 34, 40;
-		--gray-gradient: var(
-			--gradient-primary,
-			linear-gradient(135deg, #1a1b26 0%, #414868 100%)
-		);
-		--box-shadow:
-			0 2px 6px rgba(76, 80, 106, 0.25), 0 8px 24px rgba(76, 80, 106, 0.33),
-			0 16px 32px rgba(76, 80, 106, 0.33);
-		--copy-btn-margin: 10px;
+	html,
+	body,
+	main {
+		background-color: var(--color-bg-primary);
 	}
 
 	html {
 		scroll-behavior: smooth;
-		font-family: var(--font-sans);
-		background-color: #1a1b26;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-primary) var(--color-bg-track);
 	}
 
 	body {
 		font-family: var(--font-sans);
 		margin: 0;
-		padding: 0;
-		text-align: left;
-		background-color: #1a1b26;
-		background-size: 100% 600px;
-		word-wrap: break-word;
 		overflow-wrap: break-word;
-		color: var(--color-text-primary, var(--text-light));
+		color: var(--color-text-primary);
 		font-size: 20px;
 		line-height: 1.7;
-	}
-
-	html {
-		background-color: #1a1b26;
-	}
-
-	body {
-		background-color: #1a1b26;
-		transition: none;
-	}
-
-	html,
-	body,
-	main {
-		background-color: #1a1b26;
 	}
 
 	* {
 		background-color: transparent;
 	}
 
-	body,
-	html,
-	main,
-	#__astro {
-		background-color: #1a1b26;
-	}
-
 	main {
-		scroll-behavior: smooth;
 		width: auto;
 		max-width: 90%;
 		margin: 3em auto;
@@ -91,33 +51,33 @@
 
 	h1 {
 		font-size: 2.5em;
-		color: var(--color-text-primary, #c0caf5);
+		color: var(--color-text-primary);
 	}
 
 	h2 {
 		font-size: 2em;
-		color: var(--color-text-accent, #7aa2f7);
+		color: var(--color-primary);
 	}
 
 	h3 {
 		font-size: 1.6em;
-		color: var(--color-text-accent, #7aa2f7);
+		color: var(--color-primary);
 	}
 
 	h4 {
 		font-size: 1.3em;
-		color: var(--color-text-primary, #c0caf5);
+		color: var(--color-text-primary);
 	}
 
 	h5 {
 		font-size: 1.1em;
-		color: var(--color-text-secondary, #a9b1d6);
+		color: var(--color-text-secondary);
 	}
 
 	h6 {
 		font-size: 0.9em;
 		font-weight: 500;
-		color: var(--color-text-secondary, #a9b1d6);
+		color: var(--color-text-secondary);
 	}
 
 	@media (max-width: 768px) {
@@ -149,29 +109,29 @@
 	strong,
 	b {
 		font-weight: 600;
-		color: var(--text-light);
+		color: var(--color-text-primary);
 	}
 
 	a {
-		color: var(--accent);
+		color: var(--color-primary);
 
 		transition: color 0.2s ease-in-out;
 	}
 
 	a:hover {
-		color: var(--accent);
+		color: var(--color-primary);
 		text-decoration: none;
 	}
 
 	p {
 		margin-bottom: 1.5em;
-		color: var(--text-light);
+		color: var(--color-text-primary);
 	}
 
 	textarea,
 	input {
 		width: 100%;
-		color: var(--text-light);
+		color: var(--color-text-primary);
 		font-size: 16px;
 		padding: 0.5em;
 		border: 1px solid rgba(255, 255, 255, 0.1);
@@ -190,13 +150,6 @@
 		position: relative;
 	}
 
-	.code-copy-button-container {
-		position: absolute;
-		top: 0;
-		right: 0;
-		z-index: 10;
-	}
-
 	pre[data-copy-enhanced="true"] {
 		padding-top: 2.5rem;
 	}
@@ -204,22 +157,6 @@
 	@media (max-width: 640px) {
 		pre[data-copy-enhanced="true"] {
 			padding-top: 3rem;
-		}
-
-		.code-copy-button-container {
-			top: 0.5rem;
-			right: 0.5rem;
-			gap: 0.25rem;
-		}
-
-		.code-copy-button-container span {
-			font-size: 0.625rem;
-			padding: 0.25rem 0.5rem;
-		}
-
-		.code-copy-button-container button {
-			width: 1.75rem;
-			height: 1.75rem;
 		}
 	}
 
@@ -229,7 +166,7 @@
 
 	hr {
 		border: none;
-		border-top: 1px solid var(--color-border-secondary, rgba(86, 95, 137, 0.35));
+		border-top: 1px solid var(--color-border-secondary);
 		margin: 1.5em 0;
 	}
 
@@ -243,59 +180,6 @@
 		}
 	}
 
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
-	}
-
-	[data-transition="enter"],
-	[data-transition="leave"] {
-		transition: opacity 0.3s ease-in-out;
-	}
-
-	[data-transition="enter"] {
-		opacity: 0;
-	}
-
-	[data-transition="enter-active"] {
-		opacity: 1;
-	}
-
-	[data-transition="leave-active"] {
-		opacity: 0;
-	}
-
-	.custom-button {
-		background-color: #7aa2f7;
-		color: #f8f8f8;
-		padding: 0.75rem 1.25rem;
-		max-width: 180px;
-		border-radius: 0.5rem;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		box-shadow:
-			0 2px 6px rgba(76, 80, 106, 0.25),
-			0 8px 24px rgba(76, 80, 106, 0.33);
-		transition:
-			transform 0.2s ease-in-out,
-			box-shadow 0.2s ease-in-out;
-	}
-
-	.custom-button:hover {
-		transform: scale(1.03);
-		box-shadow:
-			0 4px 10px rgba(76, 80, 106, 0.3),
-			0 10px 30px rgba(76, 80, 106, 0.4);
-	}
-
 	iframe {
 		border-radius: 8px;
 		box-shadow: 0 4px 12px rgba(31, 34, 40, 0.5);
@@ -305,168 +189,28 @@
 		display: block;
 	}
 
-	html {
-		scrollbar-width: thin;
-		scrollbar-color: #7aa2f7 #1f2335;
-	}
-
 	::-webkit-scrollbar {
 		width: 8px;
 		height: 8px;
 	}
 
 	::-webkit-scrollbar-track {
-		background: #1f2335;
+		background: var(--color-bg-track);
 	}
 
 	::-webkit-scrollbar-thumb {
-		background-color: #7aa2f7;
+		background-color: var(--color-primary);
 		border-radius: 10px;
-		border: 2px solid #1f2335;
+		border: 2px solid var(--color-bg-track);
 	}
 
 	::-webkit-scrollbar-thumb:hover {
 		background-color: #a4c2fb;
 	}
 
-	.mermaid-diagram-container svg {
-		width: 100%;
-		max-width: 100%;
-		height: auto;
-		min-height: 300px;
-		max-height: 700px;
-		overflow: visible;
-	}
-
-	.mermaid-diagram-container svg text {
-		font-family: var(--font-sans);
-		font-size: 16px;
-		font-weight: 600;
-		fill: var(--color-text-primary);
-	}
-
-	.mermaid-diagram-container svg .node rect,
-	.mermaid-diagram-container svg .node circle,
-	.mermaid-diagram-container svg .node polygon {
-		stroke-width: 2px;
-	}
-
-	.mermaid-diagram-container svg .node text {
-		font-size: 16px;
-		font-weight: 600;
-	}
-
-	.mermaid-diagram-container svg .edgePath path {
-		stroke-width: 2px;
-	}
-
-	@media (max-width: 768px) {
-		.mermaid-diagram-container svg {
-			min-height: 250px;
-			max-height: 600px;
-		}
-
-		.mermaid-diagram-container svg text {
-			font-size: 15px;
-		}
-
-		.mermaid-diagram-container svg .node text {
-			font-size: 15px;
-		}
-	}
-
-	@media (max-width: 480px) {
-		.mermaid-diagram-container svg {
-			min-height: 200px;
-			max-height: 500px;
-		}
-
-		.mermaid-diagram-container svg text {
-			font-size: 14px;
-		}
-
-		.mermaid-diagram-container svg .node text {
-			font-size: 14px;
-		}
-	}
-
-	.blog-container {
-		min-height: 100vh;
-		position: relative;
-		background-color: #1a1b26;
-	}
-
-	.comments-container {
-		background: rgba(26, 27, 38, 0.6);
-		backdrop-filter: blur(20px);
-		border: 1px solid rgba(86, 95, 137, 0.2);
-		border-radius: 20px;
-		padding: 32px;
-		margin-top: 32px;
-		position: relative;
-		overflow: hidden;
-	}
-
-	.comments-container::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: transparent;
-		pointer-events: none;
-	}
-
-	.comments-header {
-		text-align: center;
-		margin-bottom: 2rem;
-		position: relative;
-		z-index: 1;
-	}
-
-	.comments-title {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 2.5rem;
-		font-weight: bold;
-		background: linear-gradient(135deg, #7aa2f7, #bb9af7);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-		margin-bottom: 0.5rem;
-	}
-
-	.comments-title-icon {
-		display: inline-flex;
-		flex-shrink: 0;
-		-webkit-text-fill-color: initial;
-		color: #bb9af7;
-	}
-
-	@media (max-width: 600px) {
-		.comments-container {
-			padding: 24px;
-		}
-
-		.comments-title {
-			font-size: 2rem;
-		}
-
-		#scroll-progress {
-			height: 3px;
-		}
-	}
-
-	[data-astro-reload] {
-		opacity: 1;
-		transition: none;
-	}
-
 	::view-transition-old(root),
 	::view-transition-new(root) {
-		background-color: #1a1b26;
+		background-color: var(--color-bg-primary);
 	}
 
 	@keyframes vt-fade-in {
@@ -521,5 +265,13 @@
 		::view-transition-new(footer) {
 			animation: none;
 		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+		transition-duration: 0.01ms;
 	}
 }

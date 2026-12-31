@@ -23,15 +23,15 @@ const archivedPosts = await getArchivedPosts();
 >
   <div class="mb-12 text-center">
     <h1
-      class="mb-3 bg-linear-to-r from-[#7aa2f7] to-[#bb9af7] bg-clip-text text-4xl text-transparent lg:text-5xl"
+      class="mb-3 bg-linear-to-r from-primary to-secondary bg-clip-text text-4xl text-transparent lg:text-5xl"
     >
       Archive
     </h1>
-    <p class="mx-auto max-w-xl text-lg text-[#a9b1d6]">
+    <p class="mx-auto max-w-xl text-lg text-text-secondary">
       Older articles kept for reference and context
     </p>
     <div
-      class="mx-auto mt-4 h-0.5 w-20 rounded-full bg-linear-to-r from-[#7aa2f7] to-[#bb9af7]"
+      class="mx-auto mt-4 h-0.5 w-20 rounded-full bg-linear-to-r from-primary to-secondary"
     >
     </div>
   </div>
@@ -55,16 +55,16 @@ const archivedPosts = await getArchivedPosts();
               <div class="text-center">
                 <time
                   datetime={post.data.pubDate.toISOString()}
-                  class="mb-4 block text-xs text-[#565f89]"
+                  class="mb-4 block text-xs text-text-muted"
                 >
                   {formatDate(post.data.pubDate)}
                 </time>
 
-                <h2 class="mb-6 line-clamp-2 text-xl leading-tight text-white transition-colors duration-200 hover:text-[#7aa2f7]">
+                <h2 class="mb-6 line-clamp-2 text-xl leading-tight text-white transition-colors duration-200 hover:text-primary">
                   {post.data.title}
                 </h2>
 
-                <div class="flex items-center justify-center text-sm font-medium text-[#7aa2f7] transition-colors duration-200 hover:text-[#bb9af7]">
+                <div class="flex items-center justify-center text-sm font-medium text-primary transition-colors duration-200 hover:text-secondary">
                   <span>Read article</span>
                   <svg
                     class="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
@@ -86,11 +86,11 @@ const archivedPosts = await getArchivedPosts();
         ))}
       </div>
     ) : (
-      <div class="mx-auto max-w-2xl rounded-2xl border border-[#565f89]/30 bg-[#24283b]/60 p-8 text-center shadow-2xl backdrop-blur-xl">
+      <div class="mx-auto max-w-2xl rounded-2xl border border-border-primary/30 bg-bg-secondary/60 p-8 text-center shadow-2xl backdrop-blur-xl">
         <h2 class="mb-2 text-xl font-semibold text-white">
           No archived articles yet
         </h2>
-        <p class="text-[#a9b1d6]">
+        <p class="text-text-secondary">
           When you archive posts, they will appear here.
         </p>
       </div>

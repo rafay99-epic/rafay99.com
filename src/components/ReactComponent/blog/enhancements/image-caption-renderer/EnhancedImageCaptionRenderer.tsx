@@ -124,7 +124,7 @@ const EnhancedImageCaptionRenderer = function EnhancedImageCaptionRenderer() {
 			);
 
 			const caption = document.createElement("p");
-			caption.className = "mt-2 text-sm text-[#a9b1d6] italic";
+			caption.className = "mt-2 text-sm text-text-secondary italic";
 			caption.textContent = alt;
 
 			imageContainer.appendChild(enhancedImg);

@@ -175,7 +175,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
 <style>
   .ss-header {
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(86, 95, 137, 0.25);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-primary) 25%, transparent);
     margin-bottom: 2rem;
   }
 
@@ -185,13 +185,13 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     gap: 0.3rem;
     font-size: 0.8rem;
     font-weight: 500;
-    color: #7aa2f7;
+    color: var(--color-primary);
     text-decoration: none;
     margin-bottom: 0.75rem;
     transition: color 0.2s ease;
   }
 
-  .ss-back:hover { color: #bb9af7; }
+  .ss-back:hover { color: var(--color-secondary); }
 
   .ss-label {
     display: flex;
@@ -201,7 +201,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #bb9af7;
+    color: var(--color-secondary);
     margin-bottom: 0.35rem;
   }
 
@@ -216,7 +216,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   .ss-desc {
     margin-top: 0.5rem;
     font-size: 0.95rem;
-    color: #a9b1d6;
+    color: var(--color-text-secondary);
     max-width: 50ch;
     line-height: 1.5;
   }
@@ -233,20 +233,20 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     max-width: 200px;
     height: 4px;
     border-radius: 999px;
-    background: rgba(86, 95, 137, 0.3);
+    background: color-mix(in srgb, var(--color-border-primary) 30%, transparent);
     overflow: hidden;
   }
 
   .ss-progress-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #7aa2f7, #bb9af7);
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
     transition: width 0.4s ease;
   }
 
   .ss-progress-label {
     font-size: 0.75rem;
-    color: #565f89;
+    color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
@@ -259,12 +259,12 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
 
   .ss-tag {
     font-size: 0.75rem;
-    color: #7aa2f7;
+    color: var(--color-primary);
     text-decoration: none;
     transition: color 0.15s ease;
   }
 
-  .ss-tag:hover { color: #bb9af7; }
+  .ss-tag:hover { color: var(--color-secondary); }
 
   .ss-parts {
     display: flex;
@@ -281,7 +281,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   }
 
   a.ss-part:hover {
-    background-color: rgba(36, 40, 59, 0.3);
+    background-color: color-mix(in srgb, var(--color-bg-secondary) 30%, transparent);
   }
 
   .ss-part--upcoming {
@@ -306,21 +306,21 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     font-size: 0.8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    background: rgba(187, 154, 247, 0.12);
-    color: #bb9af7;
+    background: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+    color: var(--color-secondary);
     flex-shrink: 0;
   }
 
   .ss-part-num--upcoming {
-    background: rgba(86, 95, 137, 0.15);
-    color: #565f89;
+    background: color-mix(in srgb, var(--color-border-primary) 15%, transparent);
+    color: var(--color-text-muted);
   }
 
   .ss-part-line {
     width: 2px;
     flex: 1;
     min-height: 1rem;
-    background: rgba(86, 95, 137, 0.2);
+    background: color-mix(in srgb, var(--color-border-primary) 20%, transparent);
     margin-top: 0.25rem;
   }
 
@@ -330,7 +330,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     border-radius: 10px;
     overflow: hidden;
     flex-shrink: 0;
-    background: rgba(36, 40, 59, 0.6);
+    background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
   }
 
   .ss-part-img {
@@ -347,7 +347,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   .ss-part-fallback {
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, rgba(36, 40, 59, 0.9), rgba(122, 162, 247, 0.2));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-bg-secondary) 90%, transparent), color-mix(in srgb, var(--color-primary) 20%, transparent));
   }
 
   .ss-part-body {
@@ -364,15 +364,15 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     align-items: center;
     gap: 0.4rem;
     font-size: 0.72rem;
-    color: #565f89;
+    color: var(--color-text-muted);
   }
 
-  .ss-dot { color: rgba(86, 95, 137, 0.5); }
+  .ss-dot { color: color-mix(in srgb, var(--color-border-primary) 50%, transparent); }
 
   .ss-part-title {
     font-size: 1rem;
     font-weight: 600;
-    color: #c0caf5;
+    color: var(--color-text-primary);
     line-height: 1.35;
     transition: color 0.2s ease;
     display: -webkit-box;
@@ -387,7 +387,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
 
   .ss-part-excerpt {
     font-size: 0.85rem;
-    color: #a9b1d6;
+    color: var(--color-text-secondary);
     line-height: 1.5;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -398,7 +398,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   .ss-part-upcoming-text {
     font-size: 0.85rem;
     font-style: italic;
-    color: #565f89;
+    color: var(--color-text-muted);
   }
 
   @keyframes fadeUp {

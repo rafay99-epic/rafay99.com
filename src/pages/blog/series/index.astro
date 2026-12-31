@@ -87,7 +87,7 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
 <style>
   .series-hero {
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(86, 95, 137, 0.25);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-primary) 25%, transparent);
     margin-bottom: 2rem;
   }
 
@@ -102,7 +102,7 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
   .series-subtitle {
     margin-top: 0.5rem;
     font-size: 1rem;
-    color: #a9b1d6;
+    color: var(--color-text-secondary);
     max-width: 42ch;
   }
 
@@ -115,8 +115,8 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
     font-size: 0.85rem;
   }
 
-  .series-stat { color: #565f89; }
-  .series-dot { color: rgba(86, 95, 137, 0.5); }
+  .series-stat { color: var(--color-text-muted); }
+  .series-dot { color: color-mix(in srgb, var(--color-border-primary) 50%, transparent); }
 
   .series-links {
     display: flex;
@@ -124,12 +124,12 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
   }
 
   .series-link {
-    color: #7aa2f7;
+    color: var(--color-primary);
     font-weight: 500;
     transition: color 0.2s ease;
   }
 
-  .series-link:hover { color: #bb9af7; }
+  .series-link:hover { color: var(--color-secondary); }
 
   .series-grid {
     display: grid;
@@ -141,7 +141,7 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
     margin-top: 3rem;
     padding: 2.5rem 2rem;
     border-radius: 16px;
-    border: 1px dashed rgba(86, 95, 137, 0.4);
+    border: 1px dashed color-mix(in srgb, var(--color-border-primary) 40%, transparent);
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -149,17 +149,17 @@ const totalSeriesPosts = getSeriesPosts(allPosts).length;
     gap: 0.75rem;
   }
 
-  .series-empty-icon { color: #565f89; }
+  .series-empty-icon { color: var(--color-text-muted); }
 
   .series-empty-title {
     font-size: 1.15rem;
     font-weight: 600;
-    color: #c0caf5;
+    color: var(--color-text-primary);
   }
 
   .series-empty-text {
     font-size: 0.9rem;
-    color: #a9b1d6;
+    color: var(--color-text-secondary);
     max-width: 36ch;
   }
 

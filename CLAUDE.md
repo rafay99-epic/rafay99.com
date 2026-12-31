@@ -44,9 +44,13 @@ bun run check            # Astro diagnostics (template/component checks)
 
 **Feature Flags**: `src/config/featureFlag/featureFlag.json` toggles site sections (blog, projects, wiki, etc.) and API endpoints. Check these flags when adding new pages or sections.
 
-**API Routes**: `src/pages/api/` contains server endpoints (article, author, project). These are Astro API routes returning JSON.
+**API Routes**: `src/pages/api/` contains server endpoints (article, author, project, blog). Build them with `jsonRoute` from `src/util/api.ts`, which handles the feature flag, headers, ETag and errors.
 
-**Layouts**: `src/layouts/` has per-content-type layouts (BlogPost, Project). `BaseHead.astro` in `src/components/AstroComponent/base/` handles shared `<head>` metadata.
+**Content queries**: use `getPublishedPosts`, `getArchivedPosts` and `getRankedProjects` from `src/util/collections.ts` instead of filtering drafts by hand.
+
+**Blog diagrams**: components embedded in posts live in `src/components/blog/` and share `Panel`, `palette` and `panelCss` from its `shared/` folder, plus `useCycle` and `useInView` from `src/hooks/`.
+
+**Layouts**: `src/layouts/Page.astro` is the shell (head, header, footer) for ordinary pages; BlogPost, Project and Legal are per content type. `BaseHead.astro` in `src/components/AstroComponent/base/` handles shared `<head>` metadata.
 
 ## Path Aliases
 
@@ -69,10 +73,10 @@ bun run check            # Astro diagnostics (template/component checks)
 ## Key Conventions
 
 - **Markdown**: Shiki syntax highlighting with Tokyo Night theme. Mermaid blocks excluded from syntax highlighting (rendered client-side). Reading time calculated via remark plugin (`remark-reading-time.mjs`).
-- **Tailwind theme**: Custom color system defined in `src/config/theme/colors.ts` (Tokyo Night inspired). Custom `mobile` breakpoint at max 767px.
+- **Design tokens**: every colour, font and easing lives in the `@theme` block of `src/styles/theme.css` (Tokyo Night). Tokens double as utilities (`--color-text-soft` gives `text-text-soft`). Never hardcode a palette hex; blog diagrams that need raw hex import `src/components/blog/shared/palette.ts`.
 - **Typography**: Geist (body), Geist Mono (labels, metadata), Bricolage Grotesque (display headings) and Instrument Serif italic (accents), self-hosted via fontsource. Tokens live in `src/styles/theme.css` (`--font-sans`, `--font-mono`, `--font-display`, `--font-serif`); shared editorial styles in `src/styles/editorial.css`.
 - **Build optimization**: Default esbuild minification (no `console.*`/`debugger` stripping — `console.error` is intentionally kept so server API routes log to Vercel). No manual chunk groups: Rolldown's `codeSplitting.groups` also capture each match's dependencies, which once pulled mermaid's graph code onto every page. Leave splitting on defaults.
 - **React Compiler**: Built into `@astrojs/react` 7 via Oxc (`react({ compiler: true })`, needs `oxc-transform-react`). The old `babel` option no longer exists.
-- **Tailwind 4**: Loaded through `@tailwindcss/vite` and `src/styles/tailwind.css`, which pulls in `tailwind.config.mjs` via `@config`. Utilities live in a cascade layer, so element-level CSS must stay inside `@layer base` (see `global.css`) or it will override utilities.
+- **Tailwind 4**: Loaded through `@tailwindcss/vite` and `src/styles/tailwind.css`, which imports the tokens from `theme.css`; there is no `tailwind.config`. Utilities live in a cascade layer, so element-level CSS must stay inside `@layer base` (see `global.css`) or it will override utilities.
 - **Formatting**: Biome with tailwind plugin (class sorting). The codebase uses semicolons.
 - **Content drafts**: Both `draft` and `archived` boolean fields control content visibility. Filter these when querying collections.

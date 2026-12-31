@@ -22,25 +22,25 @@ const COLLAPSE_THRESHOLD = 5;
 const CONTEXT_LINES = 2;
 
 const c = {
-	bg: "#1a1b26",
-	bgPanel: "#24283b",
-	border: "#414868",
-	borderHover: "#565f89",
-	text: "#a9b1d6",
-	textBright: "#c0caf5",
-	textMuted: "#565f89",
-	accent: "#7aa2f7",
-	accentSoft: "rgba(122,162,247,0.12)",
-	addedBg: "rgba(158,206,106,0.14)",
-	addedGutter: "rgba(158,206,106,0.22)",
-	addedIndicator: "#9ece6a",
-	removedBg: "rgba(247,118,142,0.14)",
-	removedGutter: "rgba(247,118,142,0.22)",
-	removedIndicator: "#f7768e",
-	lineNum: "#565f89",
-	hoverBg: "rgba(122,162,247,0.06)",
-	collapseBg: "rgba(122,162,247,0.04)",
-	collapseBorder: "rgba(122,162,247,0.15)",
+	bg: "var(--color-bg-primary)",
+	bgPanel: "var(--color-bg-secondary)",
+	border: "var(--color-bg-highlight)",
+	borderHover: "var(--color-border-primary)",
+	text: "var(--color-text-secondary)",
+	textBright: "var(--color-text-primary)",
+	textMuted: "var(--color-border-primary)",
+	accent: "var(--color-primary)",
+	accentSoft: "color-mix(in srgb, var(--color-primary) 12%, transparent)",
+	addedBg: "color-mix(in srgb, var(--color-accent) 14%, transparent)",
+	addedGutter: "color-mix(in srgb, var(--color-accent) 22%, transparent)",
+	addedIndicator: "var(--color-accent)",
+	removedBg: "color-mix(in srgb, var(--color-error) 14%, transparent)",
+	removedGutter: "color-mix(in srgb, var(--color-error) 22%, transparent)",
+	removedIndicator: "var(--color-error)",
+	lineNum: "var(--color-border-primary)",
+	hoverBg: "color-mix(in srgb, var(--color-primary) 6%, transparent)",
+	collapseBg: "color-mix(in srgb, var(--color-primary) 4%, transparent)",
+	collapseBorder: "color-mix(in srgb, var(--color-primary) 15%, transparent)",
 } as const;
 
 function CopyButton({ text }: { text: string }) {
@@ -57,9 +57,11 @@ function CopyButton({ text }: { text: string }) {
 			type="button"
 			onClick={handleCopy}
 			style={{
-				background: copied ? "rgba(158,206,106,0.15)" : c.accentSoft,
-				color: copied ? "#9ece6a" : c.textMuted,
-				border: `1px solid ${copied ? "rgba(158,206,106,0.3)" : c.border}`,
+				background: copied
+					? "color-mix(in srgb, var(--color-accent) 15%, transparent)"
+					: c.accentSoft,
+				color: copied ? "var(--color-accent)" : c.textMuted,
+				border: `1px solid ${copied ? "color-mix(in srgb, var(--color-accent) 30%, transparent)" : c.border}`,
 				borderRadius: 6,
 				padding: "4px 10px",
 				fontSize: 12,

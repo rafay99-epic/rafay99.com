@@ -7,11 +7,7 @@ const ICON_COPY =
 const ICON_CHECK =
 	'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-const COPIED_CLASSES = [
-	"bg-[#9ece6a]/20",
-	"border-[#9ece6a]/30",
-	"text-[#9ece6a]",
-];
+const COPIED_CLASSES = ["bg-accent/20", "border-accent/30", "text-accent"];
 
 const BAR_CLASS = "code-copy-bar";
 const BTN_CLASS = "code-copy-btn";
