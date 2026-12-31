@@ -1,8 +1,13 @@
 ---
 import TagPage from "@astro/editorial/TagPage.astro";
+import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import authorConfig from "@config/siteConfig/info.json";
 
 export const prerender = true;
+
+if (!featureFlags.showTags) {
+	return Astro.redirect("/access-denied?feature=tags");
+}
 ---
 
 <TagPage

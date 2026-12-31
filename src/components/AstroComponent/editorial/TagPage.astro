@@ -1,5 +1,4 @@
 ---
-import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import Page from "@layouts/Page.astro";
 import {
 	countTags,
@@ -21,10 +20,6 @@ interface Props {
 }
 
 const { tag, page = 1, title, description, noindex } = Astro.props;
-
-if (!featureFlags.showTags) {
-	return Astro.redirect("/access-denied?feature=tags");
-}
 
 const published = await getPublishedPosts();
 const tags = countTags(published);

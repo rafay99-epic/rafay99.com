@@ -11,7 +11,7 @@ interface Props {
 }
 
 const entry = await getEntry("legal", Astro.props.id);
-if (!entry) return Astro.redirect("/404");
+if (!entry) throw new Error(`Missing legal entry "${Astro.props.id}"`);
 
 const { title, description, lastUpdated } = entry.data;
 const { Content } = await render(entry);
