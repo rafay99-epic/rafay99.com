@@ -42,9 +42,7 @@ bun run check            # Astro diagnostics (template/component checks)
 - `blog/` (MDX) - articles with draft/archived/featured flags, tags, SEO fields
 - `projects/` (MDX) - portfolio items with tech stack, categories, links
 
-**Feature Flags**: `src/config/featureFlag/featureFlag.json` toggles site sections (blog, projects, wiki, etc.) and API endpoints. Check these flags when adding new pages or sections.
-
-**API Routes**: `src/pages/api/` contains server endpoints (article, author, project, blog). Build them with `jsonRoute` from `src/util/api.ts`, which handles the feature flag, headers, ETag and errors.
+**Feature Flags**: `src/config/featureFlag/featureFlag.json` toggles site sections (blog, projects, wiki, etc.). Check these flags when adding new pages or sections.
 
 **Content queries**: use `getPublishedPosts`, `getArchivedPosts` and `getRankedProjects` from `src/util/collections.ts` instead of filtering drafts by hand.
 

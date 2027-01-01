@@ -1,17 +1,14 @@
 import type { CollectionEntry } from "astro:content";
-import { z } from "zod";
 
-export const SeriesMetaSchema = z.object({
-	slug: z.string(),
-	title: z.string(),
-	postCount: z.number().int().positive(),
-	latestDate: z.coerce.date(),
-	tags: z.array(z.string()),
-	description: z.string().optional(),
-	heroImage: z.string().optional(),
-});
-
-export type SeriesMeta = z.infer<typeof SeriesMetaSchema>;
+export interface SeriesMeta {
+	slug: string;
+	title: string;
+	postCount: number;
+	latestDate: Date;
+	tags: string[];
+	description: string;
+	heroImage: string | undefined;
+}
 
 export type SeriesPost = CollectionEntry<"blog"> & {
 	data: CollectionEntry<"blog">["data"] & {
