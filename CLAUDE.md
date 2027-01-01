@@ -11,8 +11,9 @@ Astro 7 portfolio and blog site (rafay99.com) with React 19 islands, Tailwind CS
 - **Use Bun only**: Always use `bun` as the package manager (`bun run ...`, `bun x ...`). Do **not** introduce other package managers (npm, pnpm, yarn) or change the existing tooling.
 - **Dev server lifecycle**: Assume the dev server is already running during normal work sessions. Do **not** start or restart `bun run dev` unless explicitly asked.
 - **Validate your changes**: After non-trivial code changes, you may verify your work with:
-  - `bun run lint` / `bun run lint:fix` (Biome + TypeScript type check)
-  - `bun run check` (Astro diagnostics for components/templates)
+  - `bun run lint` / `bun run format` (Biome check / auto-fix)
+  - `bun run typecheck` (syncs content types, then `tsc`)
+  - `bun run verify` (lint, typecheck and build)
 
 ## Commands
 
@@ -25,10 +26,10 @@ bun run preview          # Preview production build locally
 bun run build            # Astro build, then IndexNow ping (ping only runs when VERCEL_ENV=production)
 
 # Code quality
-bun run lint             # TypeScript type check (tsc --noEmit) + formatting check
-bun run lint:fix         # Auto-format with Prettier
-bun run check            # Astro diagnostics (template/component checks)
-
+bun run lint             # Biome: format + lint check
+bun run format           # Biome: auto-fix
+bun run typecheck        # astro sync + tsc --noEmit
+bun run verify           # lint + typecheck + build
 ```
 
 ## Architecture
@@ -53,7 +54,6 @@ bun run check            # Astro diagnostics (template/component checks)
 ## Path Aliases
 
 ```
-@assets     → src/assets
 @components → src/components
 @astro      → src/components/AstroComponent
 @react      → src/components/ReactComponent
@@ -64,7 +64,6 @@ bun run check            # Astro diagnostics (template/component checks)
 @types      → src/types
 @config     → src/config
 @hooks      → src/hooks
-@server     → src/server
 @util       → src/util
 ```
 

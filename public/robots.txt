@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.rafay99.com/sitemap-index.xml
+Host: www.rafay99.com

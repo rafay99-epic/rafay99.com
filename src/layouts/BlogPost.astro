@@ -15,10 +15,6 @@ import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import { isArchived, isPublished } from "@util/collections";
 import { toJsonLd } from "@util/jsonLd";
 import { getSeriesContext } from "@util/series";
-import { getImagePath } from "astro-opengraph-images";
-
-const { url, site } = Astro;
-const openGraphImageUrl = getImagePath({ url, site });
 
 const pageUrl = Astro.url.href;
 type Props = CollectionEntry<"blog">["data"] & {
@@ -124,7 +120,6 @@ const seriesContext = featureFlags.showSeries
       heroImage={heroImage}
       keywords={keywords}
       pageUrl={pageUrl}
-      openGraphImageUrl={openGraphImageUrl}
       pubDate={pubDate}
       authorName={authorName}
       authorAvatar={authorAvatar}

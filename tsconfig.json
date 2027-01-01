@@ -4,7 +4,6 @@
 	"compilerOptions": {
 		"paths": {
 			"types/*": ["./src/types/*"],
-			"@assets/*": ["./src/assets/*"],
 			"@components/*": ["./src/components/*"],
 			"@astro/*": ["./src/components/AstroComponent/*"],
 			"@react/*": ["./src/components/ReactComponent/*"],
@@ -15,8 +14,7 @@
 			"@types/*": ["./src/types/*"],
 			"@util/*": ["./src/util/*"],
 			"@config/*": ["./src/config/*"],
-			"@hooks/*": ["./src/hooks/*"],
-			"@server/*": ["./src/server/*"]
+			"@hooks/*": ["./src/hooks/*"]
 		},
 		"strict": true,
 		"skipLibCheck": true,

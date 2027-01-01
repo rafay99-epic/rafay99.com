@@ -4,12 +4,10 @@ import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
-import playformCompress from "@playform/compress";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
 import mermaid from "astro-mermaid";
-import robotsTxt from "astro-robots-txt";
 import { load as loadYaml } from "js-yaml";
 import { remarkReadingTime } from "./remark-reading-time.mjs";
 
@@ -179,34 +177,6 @@ export default defineConfig({
 			include: ["**/ReactComponent/**", "**/*.{jsx,tsx}"],
 			compiler: true,
 		}),
-		robotsTxt({
-			sitemap: true,
-			host: "www.rafay99.com",
-		}),
-		playformCompress({
-			CSS: false,
-			HTML: {
-				"html-minifier-terser": {
-					removeAttributeQuotes: false,
-					collapseWhitespace: true,
-					removeComments: true,
-				},
-			},
-			Image: {
-				quality: 80,
-				avif: {
-					quality: 80,
-					effort: 7,
-				},
-				webp: {
-					quality: 80,
-					effort: 5,
-				},
-			},
-			JavaScript: false,
-			SVG: false,
-			Logger: 2,
-		}),
 		icon(),
 	],
 	adapter: vercel({
@@ -247,7 +217,6 @@ export default defineConfig({
 		resolve: {
 			dedupe: ["react", "react-dom"],
 			alias: {
-				"@assets": "/src/assets",
 				"@components": "/src/components",
 				"@astro": "/src/components/AstroComponent",
 				"@react": "/src/components/ReactComponent",
@@ -258,7 +227,6 @@ export default defineConfig({
 				"@types": "/src/types",
 				"@util": "/src/util",
 				"@config": "/src/config",
-				"@server": "/src/server",
 				"@hooks": "/src/hooks",
 			},
 		},

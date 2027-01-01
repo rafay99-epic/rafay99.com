@@ -9,7 +9,6 @@ interface Props {
 	heroImage?: string;
 	keywords?: string[];
 	pageUrl: string;
-	openGraphImageUrl: string;
 	pubDate: Date;
 	authorName: string;
 	authorAvatar?: string;
@@ -30,7 +29,6 @@ const {
 	heroImage,
 	keywords,
 	pageUrl,
-	openGraphImageUrl,
 	pubDate,
 	authorName,
 	authorAvatar,
@@ -46,19 +44,8 @@ const {
 } = Astro.props;
 
 const baseOrigin = Astro.site ?? Astro.url;
-function toAbsoluteImageUrl(src: string | undefined | null): string {
-	const s = typeof src === "string" ? src.trim() : "";
-	if (!s) return new URL("/Rafay99.webp", baseOrigin).href;
-	if (/^https?:\/\//i.test(s)) return s;
-	const path = s.startsWith("/") ? s : `/${s}`;
-	return new URL(path, baseOrigin).href;
-}
-
-const hasHero = Boolean(heroImage && String(heroImage).trim());
-const shareImageAbsolute = hasHero
-	? toAbsoluteImageUrl(heroImage)
-	: toAbsoluteImageUrl(openGraphImageUrl) ||
-		toAbsoluteImageUrl("/Rafay99.webp");
+const shareImage = new URL(heroImage?.trim() || "/Rafay99.webp", baseOrigin)
+	.href;
 
 const wordCount = blogContent
 	? blogContent.trim().split(/\s+/).filter(Boolean).length
@@ -68,7 +55,7 @@ const wordCount = blogContent
 <BaseHead
 	title={title}
 	description={excerpt || description}
-	image={shareImageAbsolute}
+	image={shareImage}
 	type="article"
 	author={authorName}
 	{...(canonicalUrl ? { canonical: canonicalUrl } : {})}
@@ -103,7 +90,7 @@ const wordCount = blogContent
 		"@type": "BlogPosting",
 		headline: title,
 		description: excerpt || description,
-		image: shareImageAbsolute,
+		image: shareImage,
 		author: {
 			"@type": "Person",
 			name: authorName,
