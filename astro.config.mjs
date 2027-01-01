@@ -111,12 +111,11 @@ export default defineConfig({
 
 	redirects: {
 		"/snaprescue.sh": "/downloads/scripts/snaprescue.sh",
-		"/MSBridge": "https://msbridge.rafay99.com",
+		"/MSBridge": "https://github.com/rafay99-epic/MSBridge",
 		"/Meaning-Mate-APK": "/downloads/app/meaning_mate/Meaning-Mate-APK.apk",
 		"/MSBridge-APK":
-			"https://msbridge.rafay99.com/downloads/ms-bridge-stable.apk",
-		"/MSBridge-beta":
-			"https://msbridge.rafay99.com/downloads/ms-bridge-beta.apk",
+			"https://github.com/rafay99-epic/MSBridge/releases/download/7.5/app-release.apk",
+		"/MSBridge-beta": "https://github.com/rafay99-epic/MSBridge/releases",
 		"/SimpleThread-APK": "/downloads/app/SimpleThread/simple_thread.apk",
 		"/MeetTime-APK": "/downloads/app/meet_time/MeetTime.apk",
 	},
