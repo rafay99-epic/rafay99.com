@@ -177,7 +177,7 @@ const seriesContext = featureFlags.showSeries
 
         {seriesContext && (
           <div class="series-mobile-bar">
-            <a href={`/blog/series/${seriesContext.slug}`} class="series-mobile-inner">
+            <a href={`/blog/series/${seriesContext.slug}/`} class="series-mobile-inner">
               <SeriesIcon />
               <span class="series-mobile-name">{seriesContext.name}</span>
               <span class="series-mobile-part">Part {seriesContext.currentIndex + 1}/{seriesContext.totalParts}</span>

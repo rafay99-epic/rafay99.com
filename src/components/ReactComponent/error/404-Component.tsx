@@ -46,7 +46,7 @@ function NotFoundPage() {
 						</a>
 
 						<a
-							href="/blog"
+							href="/blog/"
 							className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-primary/40 bg-bg-primary/60 px-8 py-4 font-semibold text-text-secondary transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:border-primary/40 hover:bg-bg-secondary/60 hover:text-text-primary active:scale-95"
 						>
 							<LuBookOpen className="h-5 w-5" />

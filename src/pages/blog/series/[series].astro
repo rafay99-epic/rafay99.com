@@ -75,7 +75,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   />
 
   <header class="ss-header fade-up">
-    <a href="/blog/series" class="ss-back">
+    <a href="/blog/series/" class="ss-back">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 19l-7-7 7-7" />
       </svg>
@@ -105,7 +105,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
     {meta && meta.tags.length > 0 && (
       <div class="ss-tags">
         {meta.tags.map((tag) => (
-          <a href={`/tag/${tag}`} class="ss-tag">#{tag}</a>
+          <a href={`/tag/${tag}/`} class="ss-tag">#{tag}</a>
         ))}
       </div>
     )}
@@ -114,7 +114,7 @@ const progressPercent = Math.round((posts.length / totalParts) * 100);
   <section class="ss-parts">
     {posts.map((post, index) => (
       <a
-        href={`/blog/${post.id}`}
+        href={`/blog/${post.id}/`}
         class:list={["ss-part group", `fade-up delay-${Math.min(index + 1, 4)}`]}
       >
         <div class="ss-part-num-col">

@@ -41,7 +41,7 @@ const archivedPosts = await getArchivedPosts();
       <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
         {archivedPosts.map((post) => (
           <article>
-            <a href={`/blog/archive/${post.id}`} class="block">
+            <a href={`/blog/archive/${post.id}/`} class="block">
               <div class="mb-6 h-64 overflow-hidden rounded-xl">
                 <Image
                   src={post.data.heroImage || "/default-image.jpg"}

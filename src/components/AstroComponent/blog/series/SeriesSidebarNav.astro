@@ -24,7 +24,7 @@ const progressPercent = Math.round(((currentIndex + 1) / totalParts) * 100);
 		Series
 	</div>
 
-	<a href={`/blog/series/${slug}`} class="series-sidebar-title">
+	<a href={`/blog/series/${slug}/`} class="series-sidebar-title">
 		{name}
 	</a>
 
@@ -70,7 +70,7 @@ const progressPercent = Math.round(((currentIndex + 1) / totalParts) * 100);
 								{post.data.title}
 							</span>
 						) : (
-							<a href={`/blog/${post.id}`} class="series-sidebar-item-title">
+							<a href={`/blog/${post.id}/`} class="series-sidebar-item-title">
 								{post.data.title}
 							</a>
 						)}
@@ -91,7 +91,7 @@ const progressPercent = Math.round(((currentIndex + 1) / totalParts) * 100);
 	{(prevPost || nextPost) && (
 		<div class="series-sidebar-nav">
 			{prevPost ? (
-				<a href={`/blog/${prevPost.id}`} class="series-sidebar-btn" title={prevPost.data.title}>
+				<a href={`/blog/${prevPost.id}/`} class="series-sidebar-btn" title={prevPost.data.title}>
 					<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M15 19l-7-7 7-7" />
 					</svg>
@@ -101,7 +101,7 @@ const progressPercent = Math.round(((currentIndex + 1) / totalParts) * 100);
 				<span />
 			)}
 			{nextPost ? (
-				<a href={`/blog/${nextPost.id}`} class="series-sidebar-btn" title={nextPost.data.title}>
+				<a href={`/blog/${nextPost.id}/`} class="series-sidebar-btn" title={nextPost.data.title}>
 					<span>Next</span>
 					<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M9 5l7 7-7 7" />

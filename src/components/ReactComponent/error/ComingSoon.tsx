@@ -115,7 +115,7 @@ function ComingSoon({ featureName }: ComingSoonProps) {
 				<div className="mt-8 text-center text-sm text-text-muted">
 					<p>Want to be notified when this feature launches?</p>
 					<a
-						href="/contact-me"
+						href="/contact-me/"
 						className="mt-2 inline-flex items-center gap-2 text-primary transition duration-300 hover:scale-105 hover:text-secondary"
 					>
 						<span>Contact me for updates</span>
