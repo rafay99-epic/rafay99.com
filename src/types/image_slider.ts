@@ -1,5 +1,3 @@
-import type { RefObject, TouchEvent } from "react";
-
 export type AspectRatio = "square" | "video" | "wide" | "auto";
 export type Layout = "classic" | "modern" | "minimal" | "gallery" | "carousel";
 export type Theme = "light" | "dark" | "glass";
@@ -41,23 +39,4 @@ export interface ThumbnailProps {
 	onClick: () => void;
 	thumbnailPosition: ThumbnailPosition;
 	themeClasses: Pick<ThemeClasses, "ring">;
-}
-
-export interface UseImageSliderResult {
-	current: number;
-	isFullScreen: boolean;
-	loadedImages: Set<number>;
-	isHovered: boolean;
-	sliderRef: RefObject<HTMLDivElement | null>;
-	containerRef: RefObject<HTMLDivElement | null>;
-	handleImageLoad: (index: number) => void;
-	isImageLoaded: (index: number) => boolean;
-	prevSlide: () => void;
-	nextSlide: () => void;
-	goToSlide: (index: number) => void;
-	toggleFullScreen: () => void;
-	handleTouchStart: (e: TouchEvent) => void;
-	handleTouchMove: (e: TouchEvent) => void;
-	handleMouseEnter: () => void;
-	handleMouseLeave: () => void;
 }

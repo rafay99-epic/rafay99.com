@@ -13,16 +13,13 @@ if (!featureFlags.showSearch) {
 
 // Only the searched fields: everything here ships to the browser as props.
 const posts = featureFlags.showBlog
-	? (await getPublishedPosts()).map(({ id, collection, data }) => ({
+	? (await getPublishedPosts()).map(({ id, data }) => ({
 			id,
-			collection,
 			data: {
 				title: data.title,
 				description: data.description,
 				pubDate: data.pubDate,
 				authorName: data.authorName,
-				draft: data.draft,
-				archived: data.archived,
 				tags: data.tags,
 			},
 		}))

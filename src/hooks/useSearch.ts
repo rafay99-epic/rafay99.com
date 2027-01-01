@@ -159,11 +159,7 @@ const useSearch = (posts: Post[]): SearchState => {
 	}, [searchHistory]);
 
 	useEffect(() => {
-		const filteredPosts = posts.filter(
-			(post) => !post.data.draft && !post.data.archived,
-		);
-
-		const fuse = new Fuse(filteredPosts, FUSE_CONFIG);
+		const fuse = new Fuse(posts, FUSE_CONFIG);
 
 		const performSearch = (searchQuery: string) => {
 			if (!searchQuery.trim()) {

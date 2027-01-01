@@ -6,7 +6,7 @@ import { c } from "./shared/palette";
 import { panelCss } from "./shared/panelCss";
 
 const CSS = `${panelCss(".hx-loop-wrap", "hx")}
-.hx-loop-wrap { --hx-signal: ${c.blue}; --hx-signal-2: #7dcfff; --hx-glow: rgba(122,162,247,.55); }
+.hx-loop-wrap { --hx-signal: ${c.blue}; --hx-signal-2: ${c.cyan}; --hx-glow: rgba(122,162,247,.55); }
 .hx-loop-caption {
   margin-top: 14px; min-height: 40px; display: flex; align-items: center;
   gap: 10px; justify-content: center; text-align: center;

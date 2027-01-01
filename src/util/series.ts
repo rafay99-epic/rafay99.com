@@ -10,13 +10,6 @@ export function toSeriesSlug(name: string): string {
 		.replace(/^-+|-+$/g, "");
 }
 
-export function fromSeriesSlug(slug: string): string {
-	return slug
-		.split("-")
-		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-		.join(" ");
-}
-
 function isSeriesPost(post: CollectionEntry<"blog">): post is SeriesPost {
 	return (
 		typeof post.data.series === "string" &&

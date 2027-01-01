@@ -17,7 +17,6 @@ export function ImageSliderUI({
 		current,
 		isFullScreen,
 		sliderRef,
-		containerRef,
 		handleImageLoad,
 		isImageLoaded,
 		prevSlide,
@@ -26,8 +25,6 @@ export function ImageSliderUI({
 		toggleFullScreen,
 		handleTouchStart,
 		handleTouchMove,
-		handleMouseEnter,
-		handleMouseLeave,
 	} = useImageSlider(images.length);
 
 	const {
@@ -45,12 +42,7 @@ export function ImageSliderUI({
 	);
 
 	return (
-		<div
-			ref={containerRef}
-			className={containerClasses}
-			onPointerEnter={handleMouseEnter}
-			onPointerLeave={handleMouseLeave}
-		>
+		<div className={containerClasses}>
 			<div className={mainContentClasses}>
 				<div
 					ref={sliderRef}
