@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
@@ -8,48 +7,23 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
 import mermaid from "astro-mermaid";
-import { load as loadYaml } from "js-yaml";
 import { remarkReadingTime } from "./remark-reading-time.mjs";
 
-function buildBlogLastmod() {
-	const dir = new URL("./src/content/blog/", import.meta.url);
-	const map = new Map();
-	let files = [];
-	try {
-		files = readdirSync(dir);
-	} catch {
-		return map;
-	}
-	for (const file of files) {
-		if (!/\.(md|mdx)$/.test(file)) continue;
-		let raw;
-		try {
-			raw = readFileSync(new URL(file, dir), "utf8");
-		} catch {
-			continue;
-		}
-		const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-		if (!fm) continue;
-		let data;
-		try {
-			data = loadYaml(fm[1]) ?? {};
-		} catch {
-			continue;
-		}
-		if (data.draft || data.archived) continue;
-		const date = data.updatedDate ?? data.pubDate;
-		if (!date) continue;
-		const ts = new Date(date).getTime();
-		if (Number.isNaN(ts)) continue;
-		const id =
-			typeof data.slug === "string" && data.slug
-				? data.slug
-				: file.replace(/\.(md|mdx)$/, "");
-		map.set(`/blog/${id}/`, new Date(ts).toISOString());
-	}
-	return map;
-}
-const blogLastmod = buildBlogLastmod();
+const blogLastmod = new Map();
+
+/** Reads each post's date for the sitemap. Must come before `sitemap()`. */
+const blogDates = {
+	name: "blog-dates",
+	hooks: {
+		"astro:build:done": async ({ collections }) => {
+			const posts = await collections.entries("blog", { content: false });
+			for (const { id, data } of posts) {
+				const date = new Date(data.updatedDate ?? data.pubDate);
+				blogLastmod.set(`/blog/${id}/`, date.toISOString());
+			}
+		},
+	},
+};
 
 function tagReactIslands() {
 	const reactModule = /\/src\/components\/.+\.(tsx|jsx)$/;
@@ -123,6 +97,10 @@ export default defineConfig({
 	security: {
 		checkOrigin: true,
 	},
+	experimental: {
+		// Gives `blogDates` the blog collection once the build is done.
+		collectionMetadata: true,
+	},
 	integrations: [
 		mermaid({
 			theme: "base",
@@ -160,6 +138,7 @@ export default defineConfig({
 			},
 		}),
 		mdx({}),
+		blogDates,
 		sitemap({
 			filter: (page) =>
 				!page.includes("/blog/archive/") &&
