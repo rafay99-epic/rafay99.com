@@ -1,8 +1,6 @@
 import type { Post } from "./articles";
 
-export type { Post };
-
-export type SearchStatsData = {
+type SearchStatsData = {
 	totalResults: number;
 	searchTime: number;
 	relevanceScore: number;

@@ -1,37 +1,12 @@
 ---
-import { getEntry, render } from "astro:content";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import Legal from "@layouts/Legal.astro";
 
 export const prerender = true;
 
-try {
-	if (!featureFlags.showPrivacy) {
-		return Astro.redirect("/access-denied?feature=privacy");
-	}
-} catch (_error) {
-	return Astro.redirect("/404");
+if (!featureFlags.showPrivacy) {
+	return Astro.redirect("/access-denied?feature=privacy");
 }
-
-const entry = await getEntry("legal", "privacy-policy");
-
-if (!entry) {
-	return Astro.redirect("/404");
-}
-
-const { Content } = await render(entry);
 ---
 
-{
-  Content ? (
-    <Legal
-      title={entry.data.title}
-      description={entry.data.description}
-      lastUpdated={entry.data.lastUpdated}
-    >
-      <Content />
-    </Legal>
-  ) : (
-    <p>Failed to load the privacy policy.</p>
-  )
-}
+<Legal id="privacy-policy" />

@@ -5,60 +5,129 @@
 	--cc-modal-border-radius: 18px;
 	--cc-btn-border-radius: 999px;
 
-	--cc-bg: #1a1b26;
-	--cc-primary-color: #c0caf5;
-	--cc-secondary-color: #a9b1d6;
+	--cc-bg: var(--color-bg-primary);
+	--cc-primary-color: var(--color-text-primary);
+	--cc-secondary-color: var(--color-text-secondary);
 
-	--cc-btn-primary-bg: #7aa2f7;
-	--cc-btn-primary-color: #1a1b26;
-	--cc-btn-primary-border-color: rgba(122, 162, 247, 0.4);
+	--cc-btn-primary-bg: var(--color-primary);
+	--cc-btn-primary-color: var(--color-bg-primary);
+	--cc-btn-primary-border-color: color-mix(
+		in srgb,
+		var(--color-primary) 40%,
+		transparent
+	);
 	--cc-btn-primary-hover-bg: #6a92e6;
-	--cc-btn-primary-hover-color: #1a1b26;
-	--cc-btn-primary-hover-border-color: rgba(122, 162, 247, 0.6);
+	--cc-btn-primary-hover-color: var(--color-bg-primary);
+	--cc-btn-primary-hover-border-color: color-mix(
+		in srgb,
+		var(--color-primary) 60%,
+		transparent
+	);
 
-	--cc-btn-secondary-bg: rgba(36, 40, 59, 0.6);
-	--cc-btn-secondary-color: #c0caf5;
-	--cc-btn-secondary-border-color: rgba(86, 95, 137, 0.4);
-	--cc-btn-secondary-hover-bg: rgba(122, 162, 247, 0.2);
-	--cc-btn-secondary-hover-color: #7aa2f7;
-	--cc-btn-secondary-hover-border-color: rgba(122, 162, 247, 0.6);
+	--cc-btn-secondary-bg: color-mix(
+		in srgb,
+		var(--color-bg-secondary) 60%,
+		transparent
+	);
+	--cc-btn-secondary-color: var(--color-text-primary);
+	--cc-btn-secondary-border-color: color-mix(
+		in srgb,
+		var(--color-border-primary) 40%,
+		transparent
+	);
+	--cc-btn-secondary-hover-bg: color-mix(
+		in srgb,
+		var(--color-primary) 20%,
+		transparent
+	);
+	--cc-btn-secondary-hover-color: var(--color-primary);
+	--cc-btn-secondary-hover-border-color: color-mix(
+		in srgb,
+		var(--color-primary) 60%,
+		transparent
+	);
 
-	--cc-link-color: #7aa2f7;
+	--cc-link-color: var(--color-primary);
 
-	--cc-separator-border-color: rgba(86, 95, 137, 0.35);
+	--cc-separator-border-color: color-mix(
+		in srgb,
+		var(--color-border-primary) 35%,
+		transparent
+	);
 
-	--cc-toggle-on-bg: #7aa2f7;
-	--cc-toggle-off-bg: #565f89;
-	--cc-toggle-on-knob-bg: #1a1b26;
-	--cc-toggle-off-knob-bg: #c0caf5;
-	--cc-toggle-enabled-icon-color: #1a1b26;
-	--cc-toggle-disabled-icon-color: #c0caf5;
-	--cc-toggle-readonly-bg: rgba(86, 95, 137, 0.35);
-	--cc-toggle-readonly-knob-bg: #565f89;
-	--cc-toggle-readonly-knob-icon-color: #1a1b26;
+	--cc-toggle-on-bg: var(--color-primary);
+	--cc-toggle-off-bg: var(--color-border-primary);
+	--cc-toggle-on-knob-bg: var(--color-bg-primary);
+	--cc-toggle-off-knob-bg: var(--color-text-primary);
+	--cc-toggle-enabled-icon-color: var(--color-bg-primary);
+	--cc-toggle-disabled-icon-color: var(--color-text-primary);
+	--cc-toggle-readonly-bg: color-mix(
+		in srgb,
+		var(--color-border-primary) 35%,
+		transparent
+	);
+	--cc-toggle-readonly-knob-bg: var(--color-border-primary);
+	--cc-toggle-readonly-knob-icon-color: var(--color-bg-primary);
 
-	--cc-section-category-border: rgba(86, 95, 137, 0.35);
-	--cc-cookie-category-block-bg: rgba(36, 40, 59, 0.4);
-	--cc-cookie-category-block-border: rgba(86, 95, 137, 0.25);
-	--cc-cookie-category-block-hover-bg: rgba(122, 162, 247, 0.1);
-	--cc-cookie-category-block-hover-border: rgba(122, 162, 247, 0.35);
+	--cc-section-category-border: color-mix(
+		in srgb,
+		var(--color-border-primary) 35%,
+		transparent
+	);
+	--cc-cookie-category-block-bg: color-mix(
+		in srgb,
+		var(--color-bg-secondary) 40%,
+		transparent
+	);
+	--cc-cookie-category-block-border: color-mix(
+		in srgb,
+		var(--color-border-primary) 25%,
+		transparent
+	);
+	--cc-cookie-category-block-hover-bg: color-mix(
+		in srgb,
+		var(--color-primary) 10%,
+		transparent
+	);
+	--cc-cookie-category-block-hover-border: color-mix(
+		in srgb,
+		var(--color-primary) 35%,
+		transparent
+	);
 	--cc-cookie-category-expanded-block-bg: transparent;
-	--cc-cookie-category-expanded-block-hover-bg: rgba(86, 95, 137, 0.2);
+	--cc-cookie-category-expanded-block-hover-bg: color-mix(
+		in srgb,
+		var(--color-border-primary) 20%,
+		transparent
+	);
 
 	--cc-overlay-bg: rgba(10, 12, 20, 0.65);
 
-	--cc-footer-bg: rgba(36, 40, 59, 0.5);
-	--cc-footer-color: #565f89;
-	--cc-footer-border-color: rgba(86, 95, 137, 0.35);
+	--cc-footer-bg: color-mix(
+		in srgb,
+		var(--color-bg-secondary) 50%,
+		transparent
+	);
+	--cc-footer-color: var(--color-border-primary);
+	--cc-footer-border-color: color-mix(
+		in srgb,
+		var(--color-border-primary) 35%,
+		transparent
+	);
 
-	--cc-webkit-scrollbar-bg: rgba(86, 95, 137, 0.35);
-	--cc-webkit-scrollbar-hover-bg: #7aa2f7;
+	--cc-webkit-scrollbar-bg: color-mix(
+		in srgb,
+		var(--color-border-primary) 35%,
+		transparent
+	);
+	--cc-webkit-scrollbar-hover-bg: var(--color-primary);
 }
 
 #cc-main .cm,
 #cc-main .pm {
 	box-shadow: 0 14px 40px rgba(10, 12, 20, 0.45);
-	border: 1px solid rgba(86, 95, 137, 0.25);
+	border: 1px solid
+		color-mix(in srgb, var(--color-border-primary) 25%, transparent);
 }
 
 #cc-main .pm__body,

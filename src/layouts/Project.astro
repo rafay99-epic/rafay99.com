@@ -6,11 +6,9 @@ import ProjectBodySection from "@astro/projects/ProjectBodySection.astro";
 import ProjectClientScript from "@astro/projects/ProjectClientScript.astro";
 import ProjectHero from "@astro/projects/ProjectHero.astro";
 import ProjectPageStyles from "@astro/projects/ProjectPageStyles.astro";
-import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import CodeCopySimple from "@react/blog/enhancements/code-copy/CodeCopySimple";
 
 const pageUrl = Astro.url.href;
-export const prerender = true;
 
 type Props = {
 	Projecttitle: string;
@@ -36,14 +34,6 @@ const {
 
 const primaryCategory = ProjectCategory?.[0];
 const stackCount = ProjectTech?.length ?? 0;
-
-try {
-	if (!featureFlags.showProjects) {
-		return Astro.redirect("/access-denied?feature=projects");
-	}
-} catch (_error) {
-	return Astro.redirect("/404");
-}
 ---
 
 <html lang="en">

@@ -1,56 +1,45 @@
 ---
-import BaseHead from "@astro/base/BaseHead.astro";
+import { getEntry, render } from "astro:content";
 import ContentContainer from "@astro/blog/layout/ContentContainer.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
 import LegalPageHeader from "@astro/legal/LegalPageHeader.astro";
 import LegalPageStyles from "@astro/legal/LegalPageStyles.astro";
-import authorConfig from "@config/siteConfig/info.json";
-
-export const prerender = true;
+import Page from "./Page.astro";
 
 interface Props {
-	title: string;
-	description: string;
-	lastUpdated?: Date;
+	/** Entry id in the `legal` collection. */
+	id: string;
 }
 
-const { title, description, lastUpdated } = Astro.props;
+const entry = await getEntry("legal", Astro.props.id);
+if (!entry) throw new Error(`Missing legal entry "${Astro.props.id}"`);
+
+const { title, description, lastUpdated } = entry.data;
+const { Content } = await render(entry);
 
 const formattedUpdated = lastUpdated
 	? new Intl.DateTimeFormat("en-US", {
 			year: "numeric",
 			month: "long",
 			day: "numeric",
+			timeZone: "UTC",
 		}).format(lastUpdated)
 	: null;
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead
-			title={`${title} | ${authorConfig.SiteName}`}
-			description={description}
-		/>
-		<LegalPageStyles />
-	</head>
-
-	<body class="legal-container">
-		<Header />
-
-		<main class="mx-auto w-full max-w-7xl px-4 pb-16 pt-20">
-			<LegalPageHeader
-				title={title}
-				description={description}
-				formattedUpdated={formattedUpdated}
-				lastUpdated={lastUpdated}
-			/>
-
-			<ContentContainer withBackground={false} class="content-prose">
-				<slot />
-			</ContentContainer>
-		</main>
-
-		<Footer class="mt-auto" />
-	</body>
-</html>
+<Page
+  title={title}
+  description={description}
+  bodyClass="legal-container"
+  mainClass="mx-auto w-full max-w-7xl px-4 pb-16 pt-20"
+>
+  <LegalPageStyles slot="head" />
+  <LegalPageHeader
+    title={title}
+    description={description}
+    formattedUpdated={formattedUpdated}
+    lastUpdated={lastUpdated}
+  />
+  <ContentContainer withBackground={false} class="content-prose">
+    <Content />
+  </ContentContainer>
+</Page>

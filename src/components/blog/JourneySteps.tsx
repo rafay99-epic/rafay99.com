@@ -1,5 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const steps = [
 	{ label: "Write", detail: "paste a React component in the editor" },
@@ -15,27 +18,11 @@ const steps = [
 	},
 ];
 
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	purple: "#bb9af7",
-	green: "#9ece6a",
-};
-
 export default function JourneySteps() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [step, setStep] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setStep((s) => (s + 1) % steps.length), 1500);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [step] = useCycle(steps.length, 1500, { running: onScreen });
 
 	const currentStep = steps[step];
 	if (!currentStep) return null;
@@ -43,30 +30,12 @@ export default function JourneySteps() {
 	const pct = (step / (steps.length - 1)) * 100;
 
 	return (
-		<div
+		<Panel
 			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 26,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
+			title="Editor to live · in five steps"
+			padding={26}
+			titleGap={22}
 		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 22,
-				}}
-			>
-				Editor to live · in five steps
-			</div>
-
 			<div style={{ position: "relative", padding: "0 6px" }}>
 				<div
 					style={{
@@ -113,7 +82,7 @@ export default function JourneySteps() {
 										display: "flex",
 										alignItems: "center",
 										justifyContent: "center",
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 										fontSize: 11,
 										fontWeight: 700,
 										transition:
@@ -159,6 +128,6 @@ export default function JourneySteps() {
 				</span>{" "}
 				{currentStep.detail}
 			</div>
-		</div>
+		</Panel>
 	);
 }

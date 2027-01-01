@@ -1,5 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const stages = [
 	{ key: "paste", label: "Paste TSX", note: "your source" },
@@ -9,54 +12,14 @@ const stages = [
 	{ key: "render", label: "Live render", note: "in the preview" },
 ];
 
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	teal: "#73daca",
-};
-
 export default function CompileFlow() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [active, setActive] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(
-			() => setActive((a) => (a + 1) % stages.length),
-			1100,
-		);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [active] = useCycle(stages.length, 1100, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Compile pipeline · runs in your browser
-			</div>
-
+		<Panel ref={ref} title="Compile pipeline · runs in your browser">
 			<div
 				style={{
 					display: "flex",
@@ -97,7 +60,7 @@ export default function CompileFlow() {
 										display: "flex",
 										alignItems: "center",
 										justifyContent: "center",
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 										fontSize: 11,
 										fontWeight: 700,
 										transition: "border-color .4s ease, color .4s ease",
@@ -120,7 +83,7 @@ export default function CompileFlow() {
 										marginTop: 3,
 										fontSize: 10.5,
 										color: c.muted,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 										minHeight: 26,
 									}}
 								>
@@ -143,6 +106,6 @@ export default function CompileFlow() {
 					);
 				})}
 			</div>
-		</div>
+		</Panel>
 	);
 }

@@ -1,17 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	orange: "#ff9e64",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const stages = [
 	{
@@ -41,16 +32,8 @@ const capMinutesPerDay = 240 / 30;
 export default function CapGauge() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [stage, setStage] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(
-			() => setStage((s) => (s + 1) % stages.length),
-			2600,
-		);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [stage] = useCycle(stages.length, 2600, { running: onScreen });
 
 	const current = stages[stage] ?? stages[0];
 	const pctOfCap = Math.min(
@@ -60,30 +43,7 @@ export default function CapGauge() {
 	const overCap = current.minutesPerDay > capMinutesPerDay;
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Fluid Active CPU · daily burn as each fix lands
-			</div>
-
+		<Panel ref={ref} title="Fluid Active CPU · daily burn as each fix lands">
 			<div style={{ display: "flex", gap: 20, alignItems: "center" }}>
 				<div style={{ flex: 1 }}>
 					{stages.map((s, i) => (
@@ -93,7 +53,7 @@ export default function CapGauge() {
 									display: "flex",
 									justifyContent: "space-between",
 									fontSize: 11,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									marginBottom: 3,
 									opacity: i === stage ? 1 : 0.4,
 									transition: "opacity .4s ease",
@@ -149,7 +109,7 @@ export default function CapGauge() {
 						style={{
 							fontSize: 34,
 							fontWeight: 900,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: overCap ? c.red : c.green,
 							transition: "color .4s ease",
 						}}
@@ -159,7 +119,7 @@ export default function CapGauge() {
 					<div
 						style={{
 							fontSize: 10,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: c.muted,
 							marginBottom: 10,
 						}}
@@ -172,7 +132,7 @@ export default function CapGauge() {
 							padding: "3px 8px",
 							borderRadius: 4,
 							display: "inline-block",
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: overCap ? c.red : c.green,
 							border: `1px solid ${overCap ? c.red : c.green}`,
 							background: overCap
@@ -195,6 +155,6 @@ export default function CapGauge() {
 			>
 				{current.detail}
 			</div>
-		</div>
+		</Panel>
 	);
 }

@@ -1,165 +1,99 @@
 ---
 import { Image } from "astro:assets";
-import { type CollectionEntry, getCollection } from "astro:content";
-import BaseHead from "@astro/base/BaseHead.astro";
-import Footer from "@astro/footer/Footer.astro";
-import Header from "@astro/header/Header.astro";
+import { formatDate } from "@astro/editorial/format";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import authorConfig from "@config/siteConfig/info.json";
-
-type BlogCollectionEntry = CollectionEntry<"blog">;
+import Page from "@layouts/Page.astro";
+import { getArchivedPosts } from "@util/collections";
 
 export const prerender = true;
 
-const archivedPosts = (await getCollection("blog"))
-	.filter(
-		(post: CollectionEntry<"blog">) => !post.data.draft && post.data.archived,
-	)
-	.sort(
-		(a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
-			b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-	);
-
-try {
-	if (!featureFlags.showBlog) {
-		return Astro.redirect("/access-denied?feature=blog");
-	}
-} catch (_error) {
-	return Astro.redirect("/404");
+if (!featureFlags.showBlog) {
+	return Astro.redirect("/access-denied?feature=blog");
 }
+
+const archivedPosts = await getArchivedPosts();
 ---
 
-<html lang="en">
-  <head>
-    <BaseHead
-      title={`Archive | ${authorConfig.SiteName}`}
-      description={`Browse archived articles on ${authorConfig.SiteName}.`}
-    />
+<Page
+  title="Archive"
+  description={`Browse archived articles on ${authorConfig.SiteName}.`}
+  bodyClass="flex min-h-screen flex-col"
+  mainClass="mx-auto max-w-7xl flex-1 px-8 py-16"
+>
+  <div class="mb-12 text-center">
+    <h1
+      class="mb-3 bg-linear-to-r from-primary to-secondary bg-clip-text text-4xl text-transparent lg:text-5xl"
+    >
+      Archive
+    </h1>
+    <p class="mx-auto max-w-xl text-lg text-text-secondary">
+      Older articles kept for reference and context
+    </p>
+    <div
+      class="mx-auto mt-4 h-0.5 w-20 rounded-full bg-linear-to-r from-primary to-secondary"
+    >
+    </div>
+  </div>
 
-    <style is:inline>
-      html {
-        background-color: #1a1b26 !important;
-      }
-      body {
-        background-color: #1a1b26 !important;
-      }
-      #__astro {
-        background-color: #1a1b26 !important;
-      }
-    </style>
+  {
+    archivedPosts.length ? (
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
+        {archivedPosts.map((post) => (
+          <article>
+            <a href={`/blog/archive/${post.id}/`} class="block">
+              <div class="mb-6 h-64 overflow-hidden rounded-xl">
+                <Image
+                  src={post.data.heroImage || "/default-image.jpg"}
+                  alt={post.data.title}
+                  width={400}
+                  height={256}
+                  class="h-full w-full object-cover"
+                />
+              </div>
 
-    <style>
-      html {
-        background-color: #1a1b26 !important;
-      }
+              <div class="text-center">
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="mb-4 block text-xs text-text-muted"
+                >
+                  {formatDate(post.data.pubDate)}
+                </time>
 
-      body {
-        background-color: #1a1b26 !important;
-        transition: none !important;
-      }
-    </style>
-  </head>
-  <body class="flex min-h-screen flex-col bg-[#1a1b26] text-[#a9b1d6]">
-    <Header />
+                <h2 class="mb-6 line-clamp-2 text-xl leading-tight text-white transition-colors duration-200 hover:text-primary">
+                  {post.data.title}
+                </h2>
 
-    <main class="mx-auto max-w-7xl flex-1 px-8 py-16">
-      <div class="mb-12 text-center">
-        <h1
-          class="mb-3 bg-linear-to-r from-[#7aa2f7] to-[#bb9af7] bg-clip-text text-4xl text-transparent lg:text-5xl"
-        >
-          Archive
-        </h1>
-        <p class="mx-auto max-w-xl text-lg text-[#a9b1d6]">
-          Older articles kept for reference and context
-        </p>
-        <div
-          class="mx-auto mt-4 h-0.5 w-20 rounded-full bg-linear-to-r from-[#7aa2f7] to-[#bb9af7]"
-        >
-        </div>
-      </div>
-
-      {
-        archivedPosts.length ? (
-          <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
-            {archivedPosts.map((post: BlogCollectionEntry) => (
-              <article>
-                <a href={`/blog/archive/${post.id}`} class="block">
-                  <div class="mb-6 h-64 overflow-hidden rounded-xl">
-                    <Image
-                      src={post.data.heroImage || "/default-image.jpg"}
-                      alt={post.data.title}
-                      width={400}
-                      height={256}
-                      class="h-full w-full object-cover"
+                <div class="flex items-center justify-center text-sm font-medium text-primary transition-colors duration-200 hover:text-secondary">
+                  <span>Read article</span>
+                  <svg
+                    class="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
                     />
-                  </div>
-
-                  <div class="text-center">
-                    <time
-                      datetime={post.data.pubDate.toISOString()}
-                      class="mb-4 block text-xs text-[#565f89]"
-                    >
-                      {new Date(post.data.pubDate).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </time>
-
-                    <h2 class="mb-6 line-clamp-2 text-xl leading-tight text-white transition-colors duration-200 hover:text-[#7aa2f7]">
-                      {post.data.title}
-                    </h2>
-
-                    <div class="flex items-center justify-center text-sm font-medium text-[#7aa2f7] transition-colors duration-200 hover:text-[#bb9af7]">
-                      <span>Read article</span>
-                      <svg
-                        class="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                </a>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div class="mx-auto max-w-2xl rounded-2xl border border-[#565f89]/30 bg-[#24283b]/60 p-8 text-center shadow-2xl backdrop-blur-xl">
-            <h2 class="mb-2 text-xl font-semibold text-white">
-              No archived articles yet
-            </h2>
-            <p class="text-[#a9b1d6]">
-              When you archive posts, they will appear here.
-            </p>
-          </div>
-        )
-      }
-    </main>
-
-    <Footer />
-
-    <style>
-      .line-clamp-2 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      .line-clamp-3 {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-    </style>
-  </body>
-</html>
+                  </svg>
+                </div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="mx-auto max-w-2xl rounded-2xl border border-border-primary/30 bg-bg-secondary/60 p-8 text-center shadow-2xl backdrop-blur-xl">
+        <h2 class="mb-2 text-xl font-semibold text-white">
+          No archived articles yet
+        </h2>
+        <p class="text-text-secondary">
+          When you archive posts, they will appear here.
+        </p>
+      </div>
+    )
+  }
+</Page>

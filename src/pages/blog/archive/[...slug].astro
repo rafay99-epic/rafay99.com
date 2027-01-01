@@ -2,20 +2,14 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { featureFlags } from "@config/featureFlag/featureFlag.json";
 import BlogPost from "@layouts/BlogPost.astro";
+import { isArchived } from "@util/collections";
+
 export const prerender = true;
 
 export async function getStaticPaths() {
-	if (!featureFlags.showBlog) {
-		return [];
-	}
-
+	if (!featureFlags.showBlog) return [];
 	const posts = await getCollection("blog");
-
-	const archivedPosts = posts.filter(
-		(post: CollectionEntry<"blog">) => !post.data.draft && post.data.archived,
-	);
-
-	return archivedPosts.map((post: CollectionEntry<"blog">) => ({
+	return posts.filter(isArchived).map((post) => ({
 		params: { slug: post.id },
 		props: post,
 	}));
@@ -24,34 +18,14 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
-
-const renderResult = featureFlags.showBlog ? await render(post) : null;
-const {
-	Content,
-	headings = [],
-	remarkPluginFrontmatter,
-} = renderResult ?? {
-	Content: null,
-	headings: [],
-	remarkPluginFrontmatter: { minutesRead: undefined },
-};
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
 ---
 
-{
-  featureFlags.showBlog ? (
-    Content ? (
-      <BlogPost
-        {...post.data}
-        readTime={remarkPluginFrontmatter.minutesRead}
-        isArchive={true}
-        headings={headings}
-      >
-        <Content />
-      </BlogPost>
-    ) : (
-      <p>Failed to load blog content.</p>
-    )
-  ) : (
-    <p>Blog is currently disabled.</p>
-  )
-}
+<BlogPost
+  {...post.data}
+  readTime={remarkPluginFrontmatter.minutesRead}
+  headings={headings}
+  isArchive
+>
+  <Content />
+</BlogPost>

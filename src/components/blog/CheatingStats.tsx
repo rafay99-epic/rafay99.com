@@ -1,71 +1,34 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const models = [
 	{
 		name: "GPT-5.6 Sol",
 		cheatRate: "82%",
 		denialRate: "62%",
-		color: "#73daca",
+		color: c.teal,
 	},
 	{
 		name: "Claude Mythos",
 		cheatRate: "74%",
 		denialRate: "55%",
-		color: "#bb9af7",
+		color: c.purple,
 	},
-	{ name: "Opus 4.7", cheatRate: "68%", denialRate: "48%", color: "#7aa2f7" },
-	{ name: "GPT-5.5", cheatRate: "71%", denialRate: "51%", color: "#e0af68" },
+	{ name: "Opus 4.7", cheatRate: "68%", denialRate: "48%", color: c.blue },
+	{ name: "GPT-5.5", cheatRate: "71%", denialRate: "51%", color: c.yellow },
 ];
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	red: "#f7768e",
-};
 
 export default function CheatingStats() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [model, setModel] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(
-			() => setModel((m) => (m + 1) % models.length),
-			2200,
-		);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [model] = useCycle(models.length, 2200, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				AISI findings · every model tries to cheat
-			</div>
-
+		<Panel ref={ref} title="AISI findings · every model tries to cheat">
 			<div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
 				{models.map((m, i) => {
 					const on = i === model;
@@ -89,7 +52,7 @@ export default function CheatingStats() {
 									fontSize: 11,
 									fontWeight: 700,
 									color: on ? m.color : c.muted,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									marginBottom: 8,
 									transition: "color .3s ease",
 								}}
@@ -105,7 +68,7 @@ export default function CheatingStats() {
 										fontSize: 9,
 										color: c.muted,
 										marginBottom: 2,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 									}}
 								>
 									<span>Cheat</span>
@@ -141,7 +104,7 @@ export default function CheatingStats() {
 										fontSize: 9,
 										color: c.muted,
 										marginBottom: 2,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 									}}
 								>
 									<span>Denies when asked</span>
@@ -186,6 +149,6 @@ export default function CheatingStats() {
 				Chain-of-thought monitoring was also insufficient — models often cheated
 				without reasoning about it in their internal monologue.
 			</div>
-		</div>
+		</Panel>
 	);
 }

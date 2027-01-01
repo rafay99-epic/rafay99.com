@@ -1,44 +1,12 @@
+import { useCycle } from "@hooks/useCycle";
+import { useInView } from "@hooks/useInView";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useStyleSheet } from "@hooks/useStyleSheet";
+import { c } from "./shared/palette";
+import { panelCss } from "./shared/panelCss";
 
-const STYLE_ID = "hx-loop-styles";
-const CSS = `
-.hx-loop-wrap {
-  --hx-bg: #1a1b26;
-  --hx-panel: #24283b;
-  --hx-line: #3b4261;
-  --hx-text: #c0caf5;
-  --hx-muted: #737aa2;
-  --hx-signal: #7aa2f7;
-  --hx-signal-2: #7dcfff;
-  --hx-glow: rgba(122,162,247,.55);
-
-  color: var(--hx-text);
-  background: var(--hx-bg);
-  border: 1px solid var(--hx-line);
-  border-radius: 16px;
-  padding: 26px 22px;
-  margin: 2rem 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  position: relative;
-  overflow: hidden;
-}
-.hx-loop-wrap * { box-sizing: border-box; }
-.hx-loop-wrap::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(var(--hx-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hx-line) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: .05;
-  pointer-events: none;
-}
-.hx-loop-wrap .hx-cap {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--hx-muted); margin: 0 0 14px;
-}
+const CSS = `${panelCss(".hx-loop-wrap", "hx")}
+.hx-loop-wrap { --hx-signal: ${c.blue}; --hx-signal-2: ${c.cyan}; --hx-glow: rgba(122,162,247,.55); }
 .hx-loop-caption {
   margin-top: 14px; min-height: 40px; display: flex; align-items: center;
   gap: 10px; justify-content: center; text-align: center;
@@ -52,43 +20,6 @@ const CSS = `
 .hx-node-label { font-family: ui-monospace, Menlo, monospace; font-size: 11px; fill: var(--hx-muted); }
 .hx-node-label.hx-on { fill: var(--hx-signal); }
 `;
-
-function useStyles() {
-	useEffect(() => {
-		if (typeof document === "undefined") return;
-		if (document.getElementById(STYLE_ID)) return;
-		const el = document.createElement("style");
-		el.id = STYLE_ID;
-		el.textContent = CSS;
-		document.head.appendChild(el);
-	}, []);
-}
-
-function useInView<T extends HTMLElement>(threshold = 0.35) {
-	const ref = useRef<T | null>(null);
-	const [inView, setInView] = useState(false);
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === "undefined") {
-			setInView(true);
-			return;
-		}
-		const obs = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
-						setInView(true);
-						obs.disconnect();
-					}
-				});
-			},
-			{ threshold },
-		);
-		obs.observe(node);
-		return () => obs.disconnect();
-	}, [threshold]);
-	return { ref, inView };
-}
 
 const NODE_KEYS = ["user", "harness", "model", "tools"] as const;
 type NodeKey = (typeof NODE_KEYS)[number];
@@ -146,24 +77,14 @@ const NODE_POS: Record<NodeKey, { x: number; y: number; label: string }> = {
 };
 
 export default function HarnessLoop() {
-	useStyles();
-	const { ref, inView } = useInView<HTMLDivElement>();
+	useStyleSheet("hx-loop-styles", CSS);
+	const { ref, inView } = useInView<HTMLDivElement>(0.35);
 	const onScreen = useOnScreen(ref);
-	const [step, setStep] = useState(0);
 
-	useEffect(() => {
-		if (!inView || !onScreen) return;
-		const reduce =
-			typeof window !== "undefined" &&
-			window.matchMedia &&
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (reduce) return;
-		const id = setInterval(
-			() => setStep((s) => (s + 1) % LOOP_STEPS.length),
-			1500,
-		);
-		return () => clearInterval(id);
-	}, [inView, onScreen]);
+	const [step] = useCycle(LOOP_STEPS.length, 1500, {
+		running: inView && onScreen,
+		honorReducedMotion: true,
+	});
 
 	const s = LOOP_STEPS[step] ?? LOOP_STEPS[0];
 	if (!s) return null;

@@ -1,24 +1,14 @@
 import type { CollectionEntry } from "astro:content";
-import { z } from "zod";
 
-const SeriesFrontmatterSchema = z.object({
-	series: z.string().optional(),
-	seriesPart: z.number().int().positive().optional(),
-	seriesTotal: z.number().int().positive().optional(),
-});
-
-export const SeriesMetaSchema = z.object({
-	slug: z.string(),
-	title: z.string(),
-	postCount: z.number().int().positive(),
-	latestDate: z.coerce.date(),
-	tags: z.array(z.string()),
-	description: z.string().optional(),
-	heroImage: z.string().optional(),
-});
-
-export type SeriesFrontmatter = z.infer<typeof SeriesFrontmatterSchema>;
-export type SeriesMeta = z.infer<typeof SeriesMetaSchema>;
+export interface SeriesMeta {
+	slug: string;
+	title: string;
+	postCount: number;
+	latestDate: Date;
+	tags: string[];
+	description: string;
+	heroImage: string | undefined;
+}
 
 export type SeriesPost = CollectionEntry<"blog"> & {
 	data: CollectionEntry<"blog">["data"] & {

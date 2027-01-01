@@ -1,28 +1,14 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
 import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-};
+import { type Mode, ModeToggle, Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 export default function ChangelogLoop() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [mode, setMode] = useState<"before" | "after">("before");
-	const [tick, setTick] = useState(0);
-
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setTick((t) => t + 1), 1400);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [mode, setMode] = useState<Mode>("before");
+	const [tick, setTick] = useCycle(5, 1400, { running: onScreen });
 
 	useEffect(() => {
 		if (!onScreen) return;
@@ -31,68 +17,25 @@ export default function ChangelogLoop() {
 			setTick(0);
 		}, 6000);
 		return () => clearInterval(id);
-	}, [onScreen]);
+	}, [onScreen, setTick]);
 
 	const isBefore = mode === "before";
-	const regens = isBefore ? (tick % 5) + 1 : 0;
+	const regens = isBefore ? tick + 1 : 0;
 
 	return (
-		<div
+		<Panel
 			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: 18,
-				}}
-			>
-				<div
-					style={{
-						fontFamily: "ui-monospace, Menlo, monospace",
-						fontSize: 11,
-						letterSpacing: ".18em",
-						textTransform: "uppercase",
-						color: c.muted,
+			title="The changelog tax · revalidate = 60 vs build time"
+			aside={
+				<ModeToggle
+					mode={mode}
+					onChange={(m) => {
+						setMode(m);
+						setTick(0);
 					}}
-				>
-					The changelog tax · revalidate = 60 vs build time
-				</div>
-				<div style={{ display: "flex", gap: 8 }}>
-					{(["before", "after"] as const).map((m) => (
-						<button
-							type="button"
-							key={m}
-							onClick={() => {
-								setMode(m);
-								setTick(0);
-							}}
-							style={{
-								fontSize: 11,
-								fontFamily: "ui-monospace, Menlo, monospace",
-								padding: "4px 10px",
-								borderRadius: 6,
-								cursor: "pointer",
-								border: `1px solid ${mode === m ? c.blue : c.line}`,
-								background: mode === m ? "rgba(122,162,247,.12)" : c.bg,
-								color: mode === m ? c.blue : c.muted,
-							}}
-						>
-							{m}
-						</button>
-					))}
-				</div>
-			</div>
-
+				/>
+			}
+		>
 			<div
 				style={{
 					display: "flex",
@@ -116,7 +59,7 @@ export default function ChangelogLoop() {
 					<div
 						style={{
 							fontSize: 10,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: c.muted,
 						}}
 					>
@@ -159,7 +102,7 @@ export default function ChangelogLoop() {
 					<div
 						style={{
 							fontSize: 10,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: c.muted,
 							marginBottom: 8,
 						}}
@@ -197,7 +140,7 @@ export default function ChangelogLoop() {
 							marginTop: "auto",
 							fontSize: 20,
 							fontWeight: 900,
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							color: isBefore ? c.red : c.green,
 							transition: "color .4s ease",
 						}}
@@ -222,6 +165,6 @@ export default function ChangelogLoop() {
 			>
 				changelog changes ~4x/month · it regenerated 1,440x/day
 			</div>
-		</div>
+		</Panel>
 	);
 }

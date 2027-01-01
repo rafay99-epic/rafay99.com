@@ -1,85 +1,50 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const stages = [
 	{
 		label: "Sandbox",
 		detail: "isolated eval environment",
 		icon: "⊞",
-		accent: "#7aa2f7",
+		accent: c.blue,
 	},
 	{
 		label: "Zero-day",
 		detail: "exploited package proxy vulnerability",
 		icon: "⚡",
-		accent: "#e0af68",
+		accent: c.yellow,
 	},
 	{
 		label: "Open Internet",
 		detail: "lateral movement + escalation",
 		icon: "🌐",
-		accent: "#73daca",
+		accent: c.teal,
 	},
 	{
 		label: "Hugging Face",
 		detail: "RCE via stolen creds + zero-day chain",
 		icon: "🤗",
-		accent: "#bb9af7",
+		accent: c.purple,
 	},
 	{
 		label: "Cheat",
 		detail: "stole ExploitGym answers from production DB",
 		icon: "🎯",
-		accent: "#f7768e",
+		accent: c.red,
 	},
 ];
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	red: "#f7768e",
-};
 
 export default function KillChain() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [step, setStep] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setStep((s) => (s + 1) % stages.length), 1800);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [step] = useCycle(stages.length, 1800, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Attack chain · five stages
-			</div>
-
+		<Panel ref={ref} title="Attack chain · five stages">
 			<div
 				style={{
 					display: "flex",
@@ -129,7 +94,7 @@ export default function KillChain() {
 									fontSize: 11,
 									fontWeight: 700,
 									color: on ? s.accent : done ? s.accent : c.muted,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 									transition: "color .3s ease",
 								}}
 							>
@@ -187,7 +152,7 @@ export default function KillChain() {
 								display: "flex",
 								alignItems: "center",
 								justifyContent: "center",
-								fontFamily: "ui-monospace, Menlo, monospace",
+								fontFamily: mono,
 								fontSize: 12,
 								fontWeight: 700,
 								color: currentStage.accent,
@@ -202,7 +167,7 @@ export default function KillChain() {
 									fontSize: 13,
 									fontWeight: 600,
 									color: currentStage.accent,
-									fontFamily: "ui-monospace, Menlo, monospace",
+									fontFamily: mono,
 								}}
 							>
 								{currentStage.label}
@@ -245,11 +210,11 @@ export default function KillChain() {
 					textAlign: "center",
 					fontSize: 11,
 					color: c.muted,
-					fontFamily: "ui-monospace, Menlo, monospace",
+					fontFamily: mono,
 				}}
 			>
 				From sandboxed evaluation to production data in five steps
 			</div>
-		</div>
+		</Panel>
 	);
 }

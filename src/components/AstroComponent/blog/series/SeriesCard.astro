@@ -1,6 +1,8 @@
 ---
 import { Image } from "astro:assets";
+import { formatDate } from "@astro/editorial/format";
 import type { SeriesMeta } from "types/series";
+import SeriesIcon from "./SeriesIcon.astro";
 
 interface Props {
 	meta: SeriesMeta;
@@ -9,15 +11,11 @@ interface Props {
 
 const { meta, index } = Astro.props;
 
-const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-});
+const formattedDate = formatDate(meta.latestDate);
 ---
 
 <a
-	href={`/blog/series/${meta.slug}`}
+	href={`/blog/series/${meta.slug}/`}
 	class:list={["series-card group", `fade-up delay-${Math.min(index + 1, 4)}`]}
 >
 	<div class="series-card-image">
@@ -33,18 +31,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 			/>
 		) : (
 			<div class="series-card-fallback" aria-hidden="true">
-				<svg
-					width="32"
-					height="32"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-				</svg>
+				<SeriesIcon size={32} strokeWidth={1.5} />
 			</div>
 		)}
 		<div class="series-card-overlay" aria-hidden="true">
@@ -77,8 +64,8 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 		display: flex;
 		flex-direction: column;
 		border-radius: 16px;
-		border: 1px solid rgba(86, 95, 137, 0.18);
-		background: rgba(36, 40, 59, 0.4);
+		border: 1px solid color-mix(in srgb, var(--color-border-primary) 18%, transparent);
+		background: color-mix(in srgb, var(--color-bg-secondary) 40%, transparent);
 		overflow: hidden;
 		text-decoration: none;
 		transition:
@@ -88,7 +75,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 	}
 
 	.series-card:hover {
-		border-color: rgba(187, 154, 247, 0.35);
+		border-color: color-mix(in srgb, var(--color-secondary) 35%, transparent);
 		transform: translateY(-2px);
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 	}
@@ -97,7 +84,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 		position: relative;
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
-		background: rgba(36, 40, 59, 0.6);
+		background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
 	}
 
 	.series-card-img {
@@ -122,8 +109,8 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: linear-gradient(135deg, rgba(36, 40, 59, 0.9), rgba(187, 154, 247, 0.15));
-		color: #565f89;
+		background: linear-gradient(135deg, color-mix(in srgb, var(--color-bg-secondary) 90%, transparent), color-mix(in srgb, var(--color-secondary) 15%, transparent));
+		color: var(--color-text-muted);
 	}
 
 	.series-card-overlay {
@@ -137,12 +124,12 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 		align-items: center;
 		padding: 0.2rem 0.6rem;
 		border-radius: 999px;
-		background: rgba(26, 27, 38, 0.8);
+		background: color-mix(in srgb, var(--color-bg-primary) 80%, transparent);
 		backdrop-filter: blur(4px);
 		font-size: 0.7rem;
 		font-weight: 600;
-		color: #bb9af7;
-		border: 1px solid rgba(187, 154, 247, 0.25);
+		color: var(--color-secondary);
+		border: 1px solid color-mix(in srgb, var(--color-secondary) 25%, transparent);
 	}
 
 	.series-card-body {
@@ -156,7 +143,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 	.series-card-title {
 		font-size: 1.1rem;
 		font-weight: 700;
-		color: #c0caf5;
+		color: var(--color-text-primary);
 		line-height: 1.3;
 		transition: color 0.2s ease;
 		display: -webkit-box;
@@ -166,12 +153,12 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 	}
 
 	.series-card:hover .series-card-title {
-		color: #bb9af7;
+		color: var(--color-secondary);
 	}
 
 	.series-card-desc {
 		font-size: 0.85rem;
-		color: #a9b1d6;
+		color: var(--color-text-secondary);
 		line-height: 1.5;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
@@ -190,7 +177,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 
 	.series-card-date {
 		font-size: 0.72rem;
-		color: #565f89;
+		color: var(--color-text-muted);
 		white-space: nowrap;
 	}
 
@@ -203,7 +190,7 @@ const formattedDate = meta.latestDate.toLocaleDateString("en-US", {
 
 	.series-card-tag {
 		font-size: 0.68rem;
-		color: #7aa2f7;
+		color: var(--color-primary);
 		opacity: 0.7;
 	}
 

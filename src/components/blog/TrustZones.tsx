@@ -1,17 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	blue: "#7aa2f7",
-	green: "#9ece6a",
-	red: "#f7768e",
-	teal: "#73daca",
-};
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const zones = [
 	{
@@ -37,39 +28,11 @@ const zones = [
 export default function TrustZones() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [pos, setPos] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(() => setPos((p) => (p + 1) % 3), 1400);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [pos] = useCycle(3, 1400, { running: onScreen });
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Where the code runs
-			</div>
-
+		<Panel ref={ref} title="Where the code runs">
 			<div
 				style={{
 					display: "flex",
@@ -108,7 +71,7 @@ export default function TrustZones() {
 										display: "inline-flex",
 										alignItems: "center",
 										gap: 5,
-										fontFamily: "ui-monospace, Menlo, monospace",
+										fontFamily: mono,
 										fontSize: 10.5,
 										padding: "2px 8px",
 										borderRadius: 999,
@@ -153,6 +116,6 @@ export default function TrustZones() {
 				The middle never executes your component — so there's no server sandbox
 				to get wrong.
 			</div>
-		</div>
+		</Panel>
 	);
 }

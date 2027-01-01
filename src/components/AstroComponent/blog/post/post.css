@@ -1,3 +1,8 @@
+.blog-container {
+	position: relative;
+	min-height: 100vh;
+}
+
 .blog-container .main-content {
 	margin: 0;
 	padding: 0;

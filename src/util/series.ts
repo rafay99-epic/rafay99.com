@@ -1,5 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import type { SeriesContext, SeriesMeta, SeriesPost } from "types/series";
+import { isPublished } from "./collections";
 
 export function toSeriesSlug(name: string): string {
 	return name
@@ -9,16 +10,7 @@ export function toSeriesSlug(name: string): string {
 		.replace(/^-+|-+$/g, "");
 }
 
-export function fromSeriesSlug(slug: string): string {
-	return slug
-		.split("-")
-		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-		.join(" ");
-}
-
-export function isSeriesPost(
-	post: CollectionEntry<"blog">,
-): post is SeriesPost {
+function isSeriesPost(post: CollectionEntry<"blog">): post is SeriesPost {
 	return (
 		typeof post.data.series === "string" &&
 		post.data.series.trim().length > 0 &&
@@ -31,18 +23,13 @@ export function getSeriesPosts(
 	allPosts: CollectionEntry<"blog">[],
 ): SeriesPost[] {
 	return allPosts
-		.filter(
-			(post) => !post.data.draft && !post.data.archived && isSeriesPost(post),
-		)
-		.sort((a, b) => {
-			const seriesCmp = (a as SeriesPost).data.series.localeCompare(
-				(b as SeriesPost).data.series,
-			);
-			if (seriesCmp !== 0) return seriesCmp;
-			return (
-				(a as SeriesPost).data.seriesPart - (b as SeriesPost).data.seriesPart
-			);
-		}) as SeriesPost[];
+		.filter(isPublished)
+		.filter(isSeriesPost)
+		.sort(
+			(a, b) =>
+				a.data.series.localeCompare(b.data.series) ||
+				a.data.seriesPart - b.data.seriesPart,
+		);
 }
 
 export function groupBySeries(posts: SeriesPost[]): Map<string, SeriesPost[]> {

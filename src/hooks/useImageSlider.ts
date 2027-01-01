@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { UseImageSliderResult } from "types/image_slider";
 
-export const useImageSlider = (imagesLength: number): UseImageSliderResult => {
+export const useImageSlider = (imagesLength: number) => {
 	const [current, setCurrent] = useState(0);
 	const [isFullScreen, setIsFullScreen] = useState(false);
 	const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
-	const [isHovered, setIsHovered] = useState(false);
 	const sliderRef = useRef<HTMLDivElement>(null);
-	const containerRef = useRef<HTMLDivElement>(null);
 	const touchStart = useRef(0);
 
 	const handleImageLoad = (index: number) => {
@@ -58,14 +55,6 @@ export const useImageSlider = (imagesLength: number): UseImageSliderResult => {
 		}
 	};
 
-	const handleMouseEnter = () => {
-		setIsHovered(true);
-	};
-
-	const handleMouseLeave = () => {
-		setIsHovered(false);
-	};
-
 	useEffect(() => {
 		const handleFullScreenChange = () => {
 			setIsFullScreen(Boolean(document.fullscreenElement));
@@ -95,10 +84,7 @@ export const useImageSlider = (imagesLength: number): UseImageSliderResult => {
 	return {
 		current,
 		isFullScreen,
-		loadedImages,
-		isHovered,
 		sliderRef,
-		containerRef,
 		handleImageLoad,
 		isImageLoaded,
 		prevSlide,
@@ -107,7 +93,5 @@ export const useImageSlider = (imagesLength: number): UseImageSliderResult => {
 		toggleFullScreen,
 		handleTouchStart,
 		handleTouchMove,
-		handleMouseEnter,
-		handleMouseLeave,
 	};
 };

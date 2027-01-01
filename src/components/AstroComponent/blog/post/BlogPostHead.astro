@@ -1,5 +1,7 @@
 ---
 import BaseHead from "@astro/base/BaseHead.astro";
+import { toJsonLd } from "@util/jsonLd";
+import { toSeriesSlug } from "@util/series";
 
 interface Props {
 	title: string;
@@ -7,7 +9,6 @@ interface Props {
 	heroImage?: string;
 	keywords?: string[];
 	pageUrl: string;
-	openGraphImageUrl: string;
 	pubDate: Date;
 	authorName: string;
 	authorAvatar?: string;
@@ -17,7 +18,6 @@ interface Props {
 	updatedDate?: Date;
 	featured?: boolean;
 	excerpt?: string;
-	canonicalUrl?: string;
 	series?: string;
 	seriesPart?: number;
 }
@@ -28,7 +28,6 @@ const {
 	heroImage,
 	keywords,
 	pageUrl,
-	openGraphImageUrl,
 	pubDate,
 	authorName,
 	authorAvatar,
@@ -38,70 +37,27 @@ const {
 	updatedDate,
 	featured,
 	excerpt,
-	canonicalUrl,
 	series,
 	seriesPart,
 } = Astro.props;
 
 const baseOrigin = Astro.site ?? Astro.url;
-function toAbsoluteImageUrl(src: string | undefined | null): string {
-	const s = typeof src === "string" ? src.trim() : "";
-	if (!s) return new URL("/Rafay99.webp", baseOrigin).href;
-	if (/^https?:\/\//i.test(s)) return s;
-	const path = s.startsWith("/") ? s : `/${s}`;
-	return new URL(path, baseOrigin).href;
-}
-
-const hasHero = Boolean(heroImage && String(heroImage).trim());
-const shareImageAbsolute = hasHero
-	? toAbsoluteImageUrl(heroImage)
-	: toAbsoluteImageUrl(openGraphImageUrl) ||
-		toAbsoluteImageUrl("/Rafay99.webp");
+const shareImage = new URL(heroImage?.trim() || "/Rafay99.webp", baseOrigin)
+	.href;
 
 const wordCount = blogContent
 	? blogContent.trim().split(/\s+/).filter(Boolean).length
 	: 0;
-
-const toJsonLd = (value: unknown): string =>
-	JSON.stringify(value).replace(/</g, "\\u003c");
 ---
 
 <BaseHead
 	title={title}
 	description={excerpt || description}
-	image={shareImageAbsolute}
+	image={shareImage}
 	type="article"
 	author={authorName}
-	{...(canonicalUrl ? { canonical: canonicalUrl } : {})}
 	{...(keywords !== undefined && keywords.length > 0 ? { keywords } : {})}
 />
-
-    <style is:global>
-      html {
-        background-color: #1a1b26 !important;
-      }
-
-      body {
-        background-color: #1a1b26 !important;
-        transition: none !important;
-      }
-
-      .blog-container {
-        background-color: #1a1b26 !important;
-      }
-    </style>
-
-    <style is:inline>
-      html {
-        background-color: #1a1b26 !important;
-      }
-      body {
-        background-color: #1a1b26 !important;
-      }
-      #__astro {
-        background-color: #1a1b26 !important;
-      }
-    </style>
 
 <script
 	is:inline
@@ -131,7 +87,7 @@ const toJsonLd = (value: unknown): string =>
 		"@type": "BlogPosting",
 		headline: title,
 		description: excerpt || description,
-		image: shareImageAbsolute,
+		image: shareImage,
 		author: {
 			"@type": "Person",
 			name: authorName,
@@ -166,7 +122,7 @@ const toJsonLd = (value: unknown): string =>
 					isPartOf: {
 						"@type": "CreativeWorkSeries",
 						name: series,
-						url: `${baseOrigin.toString().replace(/\/$/, "")}/blog/series/${series.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`,
+						url: `${baseOrigin.toString().replace(/\/$/, "")}/blog/series/${toSeriesSlug(series)}`,
 					},
 					position: seriesPart,
 				}
@@ -229,4 +185,3 @@ const toJsonLd = (value: unknown): string =>
 <meta name="twitter:label2" content="Category" />
 <meta name="twitter:data2" content={tags?.[0] || "Technology"} />
 
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />

@@ -1,4 +1,4 @@
-export const ACCENTS = [
+const ACCENTS = [
 	"--color-primary",
 	"--color-secondary",
 	"--color-accent",

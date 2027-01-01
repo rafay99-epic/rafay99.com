@@ -1,16 +1,8 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
-
-const C = {
-	bg: "#1a1b26",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-	yellow: "#e0af68",
-	red: "#f7768e",
-	mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
-	sans: "ui-sans-serif, system-ui, -apple-system, sans-serif",
-} as const;
+import { useRef } from "react";
+import { StatPanel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const STEPS = [
 	{ t: "12:00", rate: 0.1, label: "baseline · accepted as debt for later" },
@@ -22,64 +14,21 @@ const STEPS = [
 
 const MAX_RATE = 50;
 
-function useCycle(length: number, ms: number, running: boolean): number {
-	const [index, setIndex] = useState<number>(0);
-
-	useEffect(() => {
-		if (!running) return;
-		const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-		if (query.matches) return;
-		const id = window.setInterval(() => {
-			setIndex((current) => (current + 1) % length);
-		}, ms);
-		return () => window.clearInterval(id);
-	}, [length, ms, running]);
-
-	return index;
-}
-
 export default function IncidentSpike() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const active = useCycle(STEPS.length, 2200, onScreen);
+	const [active] = useCycle(STEPS.length, 2200, {
+		running: onScreen,
+		honorReducedMotion: true,
+	});
 	const current = STEPS[active] ?? STEPS[0];
 
 	return (
-		<div
+		<StatPanel
 			ref={ref}
-			style={{
-				background: C.bg,
-				border: `1px solid ${C.line}`,
-				borderRadius: 14,
-				padding: "26px 24px 20px",
-				fontFamily: C.sans,
-				color: C.text,
-			}}
+			title="error rate · the friday"
+			note="incident: 11 min"
 		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "baseline",
-					marginBottom: 24,
-				}}
-			>
-				<span
-					style={{
-						fontFamily: C.mono,
-						fontSize: 10,
-						letterSpacing: ".2em",
-						textTransform: "uppercase",
-						color: C.muted,
-					}}
-				>
-					error rate · the friday
-				</span>
-				<span style={{ fontFamily: C.mono, fontSize: 10, color: C.muted }}>
-					incident: 11 min
-				</span>
-			</div>
-
 			<div
 				style={{
 					display: "flex",
@@ -107,10 +56,10 @@ export default function IncidentSpike() {
 						>
 							<span
 								style={{
-									fontFamily: C.mono,
+									fontFamily: mono,
 									fontSize: 10,
 									textAlign: "center",
-									color: on ? (hot ? C.red : C.text) : C.muted,
+									color: on ? (hot ? c.red : c.text) : c.muted,
 									transition: "color .4s ease",
 								}}
 							>
@@ -120,17 +69,17 @@ export default function IncidentSpike() {
 								style={{
 									height: `${h}%`,
 									borderRadius: 4,
-									background: hot ? C.red : C.line,
+									background: hot ? c.red : c.line,
 									opacity: on ? 1 : 0.55,
 									transition: "opacity .45s ease, background .45s ease",
 								}}
 							/>
 							<span
 								style={{
-									fontFamily: C.mono,
+									fontFamily: mono,
 									fontSize: 9,
 									textAlign: "center",
-									color: on ? C.text : C.muted,
+									color: on ? c.text : c.muted,
 									transition: "color .4s ease",
 								}}
 							>
@@ -143,9 +92,9 @@ export default function IncidentSpike() {
 
 			<div
 				style={{
-					borderTop: `1px solid ${C.line}`,
+					borderTop: `1px solid ${c.line}`,
 					paddingLeft: 12,
-					borderLeft: `2px solid ${current.rate >= 20 ? C.red : C.yellow}`,
+					borderLeft: `2px solid ${current.rate >= 20 ? c.red : c.yellow}`,
 					minHeight: 34,
 					display: "flex",
 					alignItems: "center",
@@ -157,14 +106,14 @@ export default function IncidentSpike() {
 						margin: 0,
 						fontSize: 12.5,
 						lineHeight: 1.5,
-						color: C.muted,
+						color: c.muted,
 						animation: "is-fade .5s ease both",
 					}}
 				>
 					<strong
 						style={{
-							color: current.rate >= 20 ? C.red : C.yellow,
-							fontFamily: C.mono,
+							color: current.rate >= 20 ? c.red : c.yellow,
+							fontFamily: mono,
 						}}
 					>
 						{current.t}
@@ -182,6 +131,6 @@ export default function IncidentSpike() {
           [style*="is-fade"] { animation: none !important; }
         }
       `}</style>
-		</div>
+		</StatPanel>
 	);
 }

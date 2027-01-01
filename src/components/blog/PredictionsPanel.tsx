@@ -1,100 +1,66 @@
+import { useCycle } from "@hooks/useCycle";
 import { useOnScreen } from "@hooks/useOnScreen";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Panel } from "./shared/Panel";
+import { c, mono } from "./shared/palette";
 
 const predictions = [
 	{
 		number: 1,
 		label: "Fable returns",
 		detail: "Partially, within weeks — region-locked or US-persons-gated",
-		color: "#7aa2f7",
+		color: c.blue,
 	},
 	{
 		number: 2,
 		label: "Global developer market fractures",
 		detail:
 			"Frontier tier becomes US-citizens-only. The rest of the world reads about it.",
-		color: "#f7768e",
+		color: c.red,
 	},
 	{
 		number: 3,
 		label: "Competition wins quietly",
 		detail:
 			"Non-US teams pick models without export controls. The safe procurement choice shifts.",
-		color: "#e0af68",
+		color: c.yellow,
 	},
 	{
 		number: 4,
 		label: "Safety honesty chills",
 		detail:
 			"Labs stop loudly warning about dangers. Transparency decreases across the industry.",
-		color: "#bb9af7",
+		color: c.purple,
 	},
 	{
 		number: 5,
 		label: "Capability doesn't disappear",
 		detail:
 			"Like 90s crypto wars — you can remove the product, not the capability.",
-		color: "#73daca",
+		color: c.teal,
 	},
 	{
 		number: 6,
 		label: "Defender asymmetry becomes the norm",
 		detail:
 			"Open-weight self-hosted models become mandatory IR toolkit components.",
-		color: "#9ece6a",
+		color: c.green,
 	},
 ];
-
-const c = {
-	bg: "#1a1b26",
-	panel: "#24283b",
-	line: "#3b4261",
-	text: "#c0caf5",
-	muted: "#737aa2",
-};
 
 export default function PredictionsPanel() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
-	const [prediction, setPrediction] = useState(0);
 
-	useEffect(() => {
-		if (!onScreen) return;
-		const id = setInterval(
-			() => setPrediction((p) => (p + 1) % predictions.length),
-			2600,
-		);
-		return () => clearInterval(id);
-	}, [onScreen]);
+	const [prediction] = useCycle(predictions.length, 2600, {
+		running: onScreen,
+	});
 
 	const current = predictions[prediction];
 	if (!current) return null;
 
 	return (
-		<div
-			ref={ref}
-			style={{
-				background: c.bg,
-				border: `1px solid ${c.line}`,
-				borderRadius: 16,
-				padding: 24,
-				fontFamily: "ui-sans-serif, system-ui, sans-serif",
-				color: c.text,
-			}}
-		>
-			<div
-				style={{
-					fontFamily: "ui-monospace, Menlo, monospace",
-					fontSize: 11,
-					letterSpacing: ".18em",
-					textTransform: "uppercase",
-					color: c.muted,
-					marginBottom: 18,
-				}}
-			>
-				Predictions · what happens next
-			</div>
-
+		<Panel ref={ref} title="Predictions · what happens next">
 			<div
 				style={{
 					border: `1px solid ${current.color}`,
@@ -121,7 +87,7 @@ export default function PredictionsPanel() {
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
-							fontFamily: "ui-monospace, Menlo, monospace",
+							fontFamily: mono,
 							fontSize: 14,
 							fontWeight: 700,
 							color: current.color,
@@ -138,7 +104,7 @@ export default function PredictionsPanel() {
 								fontWeight: 700,
 								color: current.color,
 								marginBottom: 4,
-								fontFamily: "ui-monospace, Menlo, monospace",
+								fontFamily: mono,
 								transition: "color .3s ease",
 							}}
 						>
@@ -174,11 +140,11 @@ export default function PredictionsPanel() {
 					textAlign: "center",
 					fontSize: 11,
 					color: c.muted,
-					fontFamily: "ui-monospace, Menlo, monospace",
+					fontFamily: mono,
 				}}
 			>
 				Personal predictions · time will tell how many land
 			</div>
-		</div>
+		</Panel>
 	);
 }

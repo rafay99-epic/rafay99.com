@@ -1,57 +1,29 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
-import playformCompress from "@playform/compress";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
 import mermaid from "astro-mermaid";
-import robotsTxt from "astro-robots-txt";
-import { load as loadYaml } from "js-yaml";
 import { remarkReadingTime } from "./remark-reading-time.mjs";
 
-function buildBlogLastmod() {
-	const dir = new URL("./src/content/blog/", import.meta.url);
-	const map = new Map();
-	let files = [];
-	try {
-		files = readdirSync(dir);
-	} catch {
-		return map;
-	}
-	for (const file of files) {
-		if (!/\.(md|mdx)$/.test(file)) continue;
-		let raw;
-		try {
-			raw = readFileSync(new URL(file, dir), "utf8");
-		} catch {
-			continue;
-		}
-		const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-		if (!fm) continue;
-		let data;
-		try {
-			data = loadYaml(fm[1]) ?? {};
-		} catch {
-			continue;
-		}
-		if (data.draft || data.archived) continue;
-		const date = data.updatedDate ?? data.pubDate;
-		if (!date) continue;
-		const ts = new Date(date).getTime();
-		if (Number.isNaN(ts)) continue;
-		const id =
-			typeof data.slug === "string" && data.slug
-				? data.slug
-				: file.replace(/\.(md|mdx)$/, "");
-		map.set(`/blog/${id}/`, new Date(ts).toISOString());
-	}
-	return map;
-}
-const blogLastmod = buildBlogLastmod();
+const blogLastmod = new Map();
+
+/** Reads each post's date for the sitemap. Must come before `sitemap()`. */
+const blogDates = {
+	name: "blog-dates",
+	hooks: {
+		"astro:build:done": async ({ collections }) => {
+			const posts = await collections.entries("blog", { content: false });
+			for (const { id, data } of posts) {
+				const date = new Date(data.updatedDate ?? data.pubDate);
+				blogLastmod.set(`/blog/${id}/`, date.toISOString());
+			}
+		},
+	},
+};
 
 function tagReactIslands() {
 	const reactModule = /\/src\/components\/.+\.(tsx|jsx)$/;
@@ -113,18 +85,21 @@ export default defineConfig({
 
 	redirects: {
 		"/snaprescue.sh": "/downloads/scripts/snaprescue.sh",
-		"/MSBridge": "https://msbridge.rafay99.com",
+		"/MSBridge": "https://github.com/rafay99-epic/MSBridge",
 		"/Meaning-Mate-APK": "/downloads/app/meaning_mate/Meaning-Mate-APK.apk",
 		"/MSBridge-APK":
-			"https://msbridge.rafay99.com/downloads/ms-bridge-stable.apk",
-		"/MSBridge-beta":
-			"https://msbridge.rafay99.com/downloads/ms-bridge-beta.apk",
+			"https://github.com/rafay99-epic/MSBridge/releases/download/7.5/app-release.apk",
+		"/MSBridge-beta": "https://github.com/rafay99-epic/MSBridge/releases",
 		"/SimpleThread-APK": "/downloads/app/SimpleThread/simple_thread.apk",
 		"/MeetTime-APK": "/downloads/app/meet_time/MeetTime.apk",
 	},
 
 	security: {
 		checkOrigin: true,
+	},
+	experimental: {
+		// Gives `blogDates` the blog collection once the build is done.
+		collectionMetadata: true,
 	},
 	integrations: [
 		mermaid({
@@ -163,6 +138,7 @@ export default defineConfig({
 			},
 		}),
 		mdx({}),
+		blogDates,
 		sitemap({
 			filter: (page) =>
 				!page.includes("/blog/archive/") &&
@@ -178,34 +154,6 @@ export default defineConfig({
 			experimentalDisableStreaming: true,
 			include: ["**/ReactComponent/**", "**/*.{jsx,tsx}"],
 			compiler: true,
-		}),
-		robotsTxt({
-			sitemap: true,
-			host: "www.rafay99.com",
-		}),
-		playformCompress({
-			CSS: false,
-			HTML: {
-				"html-minifier-terser": {
-					removeAttributeQuotes: false,
-					collapseWhitespace: true,
-					removeComments: true,
-				},
-			},
-			Image: {
-				quality: 80,
-				avif: {
-					quality: 80,
-					effort: 7,
-				},
-				webp: {
-					quality: 80,
-					effort: 5,
-				},
-			},
-			JavaScript: false,
-			SVG: false,
-			Logger: 2,
 		}),
 		icon(),
 	],
@@ -247,7 +195,6 @@ export default defineConfig({
 		resolve: {
 			dedupe: ["react", "react-dom"],
 			alias: {
-				"@assets": "/src/assets",
 				"@components": "/src/components",
 				"@astro": "/src/components/AstroComponent",
 				"@react": "/src/components/ReactComponent",
@@ -258,7 +205,6 @@ export default defineConfig({
 				"@types": "/src/types",
 				"@util": "/src/util",
 				"@config": "/src/config",
-				"@server": "/src/server",
 				"@hooks": "/src/hooks",
 			},
 		},

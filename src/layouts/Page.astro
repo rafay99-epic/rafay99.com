@@ -1,0 +1,43 @@
+---
+import BaseHead from "@astro/base/BaseHead.astro";
+import Footer from "@astro/footer/Footer.astro";
+import Header from "@astro/header/Header.astro";
+import authorConfig from "@config/siteConfig/info.json";
+
+interface Props {
+	/** Page name; the site name is appended. Leave out on the homepage. */
+	title?: string;
+	description: string;
+	noindex?: boolean;
+	bodyClass?: string;
+	mainClass?: string;
+}
+
+const {
+	title,
+	description,
+	noindex = false,
+	bodyClass,
+	mainClass = "ed",
+} = Astro.props;
+const { SiteName, jobTitle } = authorConfig;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title ? `${title} | ${SiteName}` : `${SiteName} | ${jobTitle}`}
+      description={description}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <Header />
+    <main class={mainClass}>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

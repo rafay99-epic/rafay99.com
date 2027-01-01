@@ -66,13 +66,6 @@ main.ed {
 	max-width: 36em;
 }
 
-.ed-serif {
-	font-family: var(--font-serif);
-	font-style: italic;
-	font-weight: 400;
-	letter-spacing: -0.01em;
-}
-
 .ed-mega {
 	font-family: var(--font-display);
 	font-weight: 700;
@@ -281,13 +274,6 @@ main.ed {
 	transform: translateX(0.3rem);
 }
 
-.ed-tags {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	gap: 0.25rem 0.75rem;
-}
-
 @media (max-width: 767px) {
 	.ed-row {
 		grid-template-columns: minmax(0, 1fr);
@@ -295,10 +281,8 @@ main.ed {
 		padding-block: 1.25rem;
 	}
 
-	.ed-row__meta.is-end,
-	.ed-tags {
+	.ed-row__meta.is-end {
 		text-align: left;
-		justify-content: flex-start;
 	}
 }
 
