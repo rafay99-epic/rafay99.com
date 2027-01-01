@@ -1,6 +1,7 @@
 ---
 import SeriesBadge from "@astro/blog/series/SeriesBadge.astro";
 import { formatDate } from "@astro/editorial/format";
+import { countTags, getPublishedPosts } from "@util/collections";
 
 interface Props {
 	title: string;
@@ -35,6 +36,9 @@ const {
 	seriesPart,
 	seriesTotal,
 } = Astro.props;
+
+// Tag pages exist only for published posts, so an archived post can outlive its tags.
+const tagPages = new Map(countTags(await getPublishedPosts()));
 ---
 
 <header class="post-header">
@@ -84,11 +88,15 @@ const {
 	{
 		tags && tags.length > 0 && (
 			<p class="post-tags">
-				{tags.map((tag: string) => (
-					<a class="post-tag" href={`/tag/${tag}/`}>
-						#{tag}
-					</a>
-				))}
+				{tags.map((tag) =>
+					tagPages.has(tag) ? (
+						<a class="post-tag" href={`/tag/${tag}/`}>
+							#{tag}
+						</a>
+					) : (
+						<span class="post-tag">#{tag}</span>
+					),
+				)}
 			</p>
 		)
 	}

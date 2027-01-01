@@ -23,17 +23,19 @@ type Props = CollectionEntry<"blog">["data"] & {
 };
 const isArchive = (Astro.props as Props).isArchive === true;
 
+const currentSlug = Astro.url.pathname.split("/").filter(Boolean).pop();
 const allPosts = await getCollection("blog");
+const listed = isArchive ? isArchived : isPublished;
+// The current post may be a draft, which the dev server can preview.
 const siblings = allPosts
-	.filter(isArchive ? isArchived : isPublished)
+	.filter((post) => post.id === currentSlug || listed(post))
 	.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
 
-const currentSlug = Astro.url.pathname.split("/").filter(Boolean).pop();
 const currentIndex = siblings.findIndex((post) => post.id === currentSlug);
 const currentBlog = siblings[currentIndex];
 
 if (!currentBlog) {
-	return Astro.redirect("/404");
+	throw new Error(`No post for ${Astro.url.pathname}`);
 }
 const prevPost = siblings[currentIndex - 1];
 const nextPost = siblings[currentIndex + 1];
@@ -50,7 +52,6 @@ const {
 	tags,
 	readTime,
 	keywords,
-	canonicalUrl,
 	featured,
 	excerpt,
 	headings: tocHeadings = [],
@@ -129,7 +130,6 @@ const seriesContext = featureFlags.showSeries
       updatedDate={updatedDate}
       featured={featured}
       excerpt={excerpt}
-      canonicalUrl={canonicalUrl}
       series={currentBlog.data.series}
       seriesPart={currentBlog.data.seriesPart}
     />
