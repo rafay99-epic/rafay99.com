@@ -4,29 +4,30 @@ import { type ReactNode, useRef } from "react";
 import { Panel } from "./shared/Panel";
 import { c, mono } from "./shared/palette";
 
+/** One code line that collapses when hidden. */
+const line = (content: ReactNode, visible: boolean, color: string) => (
+	<div
+		style={{
+			fontFamily: mono,
+			fontSize: 12.5,
+			color,
+			lineHeight: 1.9,
+			maxHeight: visible ? 30 : 0,
+			opacity: visible ? 1 : 0,
+			overflow: "hidden",
+			transition: "max-height .5s ease, opacity .5s ease",
+			whiteSpace: "nowrap",
+		}}
+	>
+		{content}
+	</div>
+);
+
 export default function PublishTransform() {
 	const ref = useRef<HTMLDivElement>(null);
 	const onScreen = useOnScreen(ref);
 	const [step] = useCycle(2, 2200, { running: onScreen });
 	const shipped = step === 1;
-
-	const line = (content: ReactNode, visible: boolean, color: string) => (
-		<div
-			style={{
-				fontFamily: mono,
-				fontSize: 12.5,
-				color,
-				lineHeight: 1.9,
-				maxHeight: visible ? 30 : 0,
-				opacity: visible ? 1 : 0,
-				overflow: "hidden",
-				transition: "max-height .5s ease, opacity .5s ease",
-				whiteSpace: "nowrap",
-			}}
-		>
-			{content}
-		</div>
-	);
 
 	return (
 		<Panel
